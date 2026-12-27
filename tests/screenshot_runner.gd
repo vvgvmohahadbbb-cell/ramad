@@ -92,6 +92,68 @@ func _apply_scenario() -> void:
 			if _scenario == "shoot":
 				player.call("fire")
 				player.call("fire")
+		"types":
+			# Line up all eight archetypes so their silhouettes can be compared.
+			var types_script := load("res://src/enemies/zombie_types.gd")
+			var ids: Array = types_script.TYPES.keys()
+			var fwd2: Vector3 = -player.global_transform.basis.z
+			var rt2: Vector3 = player.global_transform.basis.x
+			var hud_node = _main.get("hud")
+			if hud_node != null:
+				hud_node.visible = false
+			var touch_node = _main.get("touch")
+			if touch_node != null:
+				touch_node.visible = false
+			# Staged frame: cover blocks and walls are hidden so nothing occludes
+			# the line-up. The ground and the lighting stay as they are in game.
+			var map_node = _main.get("map")
+			if map_node != null:
+				for c in map_node.get_children():
+					if c is StaticBody3D and c.position.y > 0.0:
+						c.visible = false
+			var base: Vector3 = Vector3(0.0, 0.05, 3.0)
+			for child in player.get_children():
+				if child is Camera3D:
+					(child as Camera3D).fov = 72.0
+			var font: Font = load("res://assets/fonts/NotoNaskhArabic.ttf")
+			for i in ids.size():
+				var zid := String(ids[i])
+				var z: Node3D = load("res://src/enemies/zombie.gd").new()
+				z.set("type_id", zid)
+				z.name = "Zombie" + zid
+				z.position = base + rt2 * (float(i) - 3.5) * 1.62
+				z.set("target", null)
+				_main.add_child(z)
+				var label := Label3D.new()
+				label.text = String(types_script.stats(zid).get("name_ar", zid))
+				if font != null:
+					label.font = font
+				label.font_size = 72
+				label.pixel_size = 0.006
+				label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				label.no_depth_test = true
+				label.modulate = Color(1.0, 0.95, 0.85)
+				label.outline_size = 12
+				label.position = Vector3(0, 2.45 if i % 2 == 0 else 3.05, 0)
+				z.add_child(label)
+		"crowd":
+			# A mixed crowd walking in, to check the eight silhouettes read as
+			# different enemies in a real frame (not a line-up).
+			var ts := load("res://src/enemies/zombie_types.gd")
+			var pool: Array = ts.TYPES.keys()
+			var fwd3: Vector3 = -player.global_transform.basis.z
+			var rt3: Vector3 = player.global_transform.basis.x
+			var centre: Vector3 = player.global_position + fwd3 * 11.0
+			centre.y = 0.05
+			for i in 6:
+				var z2: Node3D = load("res://src/enemies/zombie.gd").new()
+				z2.set("type_id", String(pool[(i * 3) % pool.size()]))
+				z2.name = "Zombie"
+				var side := (float(i) - 2.5) * 2.2
+				var depth := float(i % 2) * 3.0
+				z2.position = centre + rt3 * side + fwd3 * -depth
+				z2.set("target", player)
+				_main.add_child(z2)
 		"online":
 			# Frame a teammate and a host-driven zombie together, from a viewpoint
 			# that actually sees both.

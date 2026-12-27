@@ -88,7 +88,14 @@ None known. The only build in the wild is the boot screen (v0.1.2).
 - Cloudflare free-plan numbers and the quota design: DECISIONS.md D-07. No D1. Hibernation only.
 - Owner's phone: 720×1600, PowerVR Rogue GE8320, 3 GB RAM, no computer.
 
-## Current phase (2026-12-27): Phase 3 polish -> 0.4.0
+## Current phase (2026-12-27): Phase 4, slice 1 -> 0.5.0
+- Done: eight archetypes with distinct silhouettes and their own stats (`src/enemies/zombie_types.gd`),
+  weighted spawn mix, archetype carried in the host snapshot so guests draw the same body.
+- Verified: 22/22 headless, 14/14 gameplay, 4/4 live relay; staged line-up screenshot of all eight.
+- Next concrete step: the wave director (Phase 4) — waves, counts and archetype mix per wave — then
+  weapons and elites. Phase 4 is NOT complete.
+
+## Phase 3 polish (0.4.0 / 0.4.1)
 - Done this build: single-colour lobby, real-looking code field, smoke gradient background, version
   label, guest reconnect (4 s retries inside a 30 s window), «حدّث اللعبة» on protocol mismatch.
 - Known gap: the drop-then-reconnect path is implemented but was never reproduced in an automated

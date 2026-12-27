@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0] — 2026-12-27
+- Phase 4, first slice: the eight enemy archetypes, each with its own silhouette, speed, health and
+  damage — زاحف (baseline), عدّاء (tall thin runner, arms trailing), ضخم (wide brute with sunk head),
+  زاحف أرضي (flat crawler), صارخ (long neck, jaw open, arms up), منتفخ (barrel belly, stubby legs),
+  باصق (hunchback, one long arm), جندي (upright, helmet and shoulder pads).
+- The spawn mix is weighted and the heavy types only become common after a few kills, so a fresh run
+  does not open with a bloater.
+- Online: the host's snapshot now carries the archetype, and a guest builds the same body, so both
+  devices show the same silhouette.
+- Tests: 22/22 headless (including "every archetype has a distinct height x width"), 14/14 gameplay,
+  4/4 live relay.
+- Still open in Phase 4: the nine weapons, four equipment items, the wave director, elite traits,
+  damage types and resistances, hit markers and damage numbers.
+
 ## [0.4.1] — 2026-12-27
 - Mid-match reconnect for guests: when the relay drops, the client keeps playing and retries the same
   room every 4 s for 30 s, then rebuilds the teammate list from the server's player list and says

@@ -5,6 +5,7 @@ extends Node3D
 
 const PLAYER_SCRIPT := "res://src/player/player.gd"
 const ZOMBIE_SCRIPT := "res://src/enemies/zombie.gd"
+const ZOMBIE_TYPES := "res://src/enemies/zombie_types.gd"
 const MAP_SCRIPT := "res://src/world/test_map.gd"
 const HUD_SCRIPT := "res://src/ui/hud.gd"
 const TOUCH_SCRIPT := "res://src/ui/touch_controls.gd"
@@ -161,7 +162,7 @@ func _send_snapshot() -> void:
 		if not is_instance_valid(zombie):
 			continue
 		var p: Vector3 = zombie.global_position
-		entries.append([index, snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(zombie.rotation.y, 0.01), zombie.health, "walker"])
+		entries.append([index, snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(zombie.rotation.y, 0.01), zombie.health, zombie.type_id])
 		index += 1
 	Net.send({"t": "snap", "z": entries, "k": [kills, 0]})
 
@@ -261,6 +262,7 @@ func _process(delta: float) -> void:
 
 func _spawn_zombie() -> void:
 	var zombie: CharacterBody3D = load(ZOMBIE_SCRIPT).new()
+	zombie.type_id = _pick_type()
 	zombie.name = "Zombie"
 	var points: Array = map.spawn_points
 	if points.is_empty():
@@ -270,6 +272,28 @@ func _spawn_zombie() -> void:
 	add_child(zombie)
 	zombie.died.connect(_on_zombie_died)
 	_alive.append(zombie)
+
+
+## Weighted pick across the eight archetypes. The heavy ones (brute, bloater,
+## soldier) only become common once the run is under way.
+func _pick_type() -> String:
+	var table: Dictionary = load(ZOMBIE_TYPES).TYPES
+	var total := 0.0
+	var weights: Array = []
+	for id in table.keys():
+		var w := float(table[id].get("weight", 10))
+		if id in ["brute", "bloater", "soldier"]:
+			w *= clampf(float(kills) / 10.0, 0.25, 1.0)
+		weights.append([id, w])
+		total += w
+	if total <= 0.0:
+		return "walker"
+	var roll := randf() * total
+	for entry in weights:
+		roll -= float(entry[1])
+		if roll <= 0.0:
+			return String(entry[0])
+	return "walker"
 
 
 func _on_zombie_died(zombie: Node) -> void:

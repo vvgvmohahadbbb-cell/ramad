@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_font()
 	_test_export_preset()
 	_test_text_shaping()
+	_test_zombie_types()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -95,3 +96,45 @@ func _test_export_preset() -> void:
 	_ok(text.contains('platform="Android"'), "Android export preset present")
 	_ok(text.contains("com.vvgvmohahadbbb.ramad"), "Android package name set")
 	_ok(text.contains("architectures/arm64-v8a=true"), "arm64 architecture enabled")
+
+
+## Phase 4: the eight archetypes must be eight different silhouettes, not one
+## body recoloured. Height and width come from the built meshes, so this catches
+## a type that quietly reuses another type's body.
+func _test_zombie_types() -> void:
+	var types = load("res://src/enemies/zombie_types.gd")
+	var ids: Array = types.TYPES.keys()
+	_ok(ids.size() == 8, "eight zombie archetypes are defined")
+	var shapes := {}
+	var unique := {}
+	for id in ids:
+		var host := Node3D.new()
+		types.build(host, String(id))
+		var box := _bounds(host)
+		shapes[String(id)] = box
+		host.free()
+		var key := "%.2f x %.2f" % [box.size.y, box.size.x]
+		unique[key] = true
+	_ok(unique.size() == ids.size(), "every archetype has a distinct height x width (%d of %d)" % [unique.size(), ids.size()])
+	var walker: AABB = shapes["walker"]
+	var crawler: AABB = shapes["crawler"]
+	_ok(crawler.size.y < walker.size.y * 0.75, "the crawler is visibly lower than a walker")
+	var brute: AABB = shapes["brute"]
+	_ok(brute.size.x > walker.size.x * 1.4, "the brute is visibly wider than a walker")
+	var screamer: AABB = shapes["screamer"]
+	_ok(screamer.size.y > walker.size.y, "the screamer is taller than a walker")
+
+
+func _bounds(node: Node3D) -> AABB:
+	var result := AABB()
+	var first := true
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			var box: AABB = child.transform * (child as MeshInstance3D).get_aabb()
+			result = box if first else result.merge(box)
+			first = false
+		var nested := _bounds(child)
+		if nested.size != Vector3.ZERO:
+			result = nested if first else result.merge(nested)
+			first = false
+	return result

@@ -163,3 +163,12 @@ the worst case leaves the bot its current headroom. Verified end to end: the two
 never run zombie AI, never resolve damage and never spawn zombies on their own; the host owns all of
 it. This keeps client CPU free for rendering (the target phone is weak) and keeps one authoritative
 truth, at the cost of a client that looks wrong for ~100 ms when a packet is late.
+
+
+## D-24 — Enemy archetypes are built from primitives, not models (Phase 4)
+Eight archetypes share one builder (`src/enemies/zombie_types.gd`). The silhouette is what the player
+reads at 10 m, so the types differ in height, width, posture and limb count before colour is considered:
+crawler flat to the ground, brute twice as wide, screamer with a long neck and raised arms, bloater a
+barrel with stubby legs. The host builds the body for the simulation and the guest builds the same body
+from the snapshot's archetype id, so both devices show the same enemy. Numbers live in the same table as
+the parts, which keeps balance changes to one file.
