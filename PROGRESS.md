@@ -8,7 +8,13 @@ check and the release; (4) send the owner 4–5 fresh in-game screenshots and as
 
 Done since the WIP commit: weapon view model with bob + recoil, muzzle flash, health bar fill with
 green→yellow→red ramp and captions (الذخيرة / القتلى), centred game-over panel with a real button that
-hides HUD and touch controls, warm directional light with distinct ground/wall/sky colours.
+hides HUD and touch controls, warm directional light with distinct ground/wall/sky colours, and a
+primitive humanoid zombie (head tilted forward, torso, outstretched arms, legs) with a limp walk cycle
+built from boxes in `src/enemies/zombie.gd::_build_body()`. The weapon view model sits low-centre at
+45% scale so it clears the touch buttons.
+
+Known rough edges: the zombie reads dark from a distance (cloth/skin contrast still to tune), and the
+eight enemy silhouettes (tall, wide, crawler, armoured...) belong to Phase 4.
 
 Phase 2 state so far: `src/main.tscn` (sandbox yard), `src/player/player.gd` (movement, look, health,
 death), `src/enemies/zombie.gd` (walker that chases and hits), `src/weapons/weapon.gd` (data-driven
