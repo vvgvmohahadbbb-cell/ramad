@@ -90,19 +90,34 @@ func _apply_scenario() -> void:
 				player.call("fire")
 				player.call("fire")
 		"online":
-			# Frame a teammate and a host-driven zombie together, so a viewer can
-			# tell them apart from the picture alone.
-			var forward: Vector3 = -player.global_transform.basis.z
-			var right: Vector3 = player.global_transform.basis.x
+			# Frame a teammate and a host-driven zombie together, from a viewpoint
+			# that actually sees both.
 			var avatars: Dictionary = _main.get("_remote_players")
-			print("DIAG remote_players=", avatars.size(), " ghosts=", _main.get("_ghost_zombies").size(), " netplay=", _main.get("netplay"), " is_host=", Net.is_host, " players=", Net.players.size())
-			for id in avatars.keys():
-				var spot: Vector3 = player.global_position + forward * 6.0 + right * 1.6
-				avatars[id].apply_state(spot, PI, 100.0)
-				avatars[id].global_position = spot
-			var ghost: Node3D = load("res://src/net/ghost_zombie.gd").new()
-			_main.add_child(ghost)
-			ghost.global_position = player.global_position + forward * 5.0 - right * 2.2
-			ghost.apply_state(ghost.global_position, 60.0)
+			if avatars.size() > 0:
+				var a = avatars.values()[0]
+				var spot: Vector3 = a.global_position
+				player.global_position = spot + Vector3(0.0, 0.0, 7.0)
+				player.look_at(Vector3(spot.x, player.global_position.y, spot.z), Vector3.UP)
+				var ghost: Node3D = load("res://src/net/ghost_zombie.gd").new()
+				_main.add_child(ghost)
+				var gspot: Vector3 = spot + Vector3(2.6, 0.0, 0.6)
+				ghost.global_position = gspot
+				ghost.apply_state(gspot, 60.0)
+		"teammate":
+			# Staged frame for the model comparison: one teammate and one walker,
+			# no network needed. Used to check that the two read differently.
+			var fwd: Vector3 = -player.global_transform.basis.z
+			var rt: Vector3 = player.global_transform.basis.x
+			var mate: Node3D = load("res://src/net/remote_player.gd").new()
+			_main.add_child(mate)
+			mate.setup("staged", "أحمد")
+			var mspot: Vector3 = player.global_position + fwd * 6.0 + rt * 1.8
+			mate.apply_state(mspot, PI, 78.0)
+			mate.global_position = mspot
+			var walker: Node3D = load("res://src/net/ghost_zombie.gd").new()
+			_main.add_child(walker)
+			var wspot: Vector3 = player.global_position + fwd * 5.0 - rt * 2.0
+			walker.global_position = wspot
+			walker.apply_state(wspot, 60.0)
 		"death":
 			player.call("take_damage", 999.0, "physical", Vector3.ZERO)

@@ -38,7 +38,11 @@ func _ready() -> void:
 
 	player = load(PLAYER_SCRIPT).new()
 	player.name = "Player"
-	player.position = Vector3(0, 1.0, 12)
+	# Online players must not spawn on top of each other.
+	var spawn_offset := Vector3.ZERO
+	if Net.room_code != "" and not Net.is_host:
+		spawn_offset = Vector3(3.0, 0.0, 0.0)
+	player.position = Vector3(0, 1.0, 12) + spawn_offset
 	add_child(player)
 
 	touch = load(TOUCH_SCRIPT).new()

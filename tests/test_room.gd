@@ -33,6 +33,10 @@ func _ready() -> void:
 		result_file = args[2]
 	print("RAMAD room test — role=", role)
 	Net.net_error.connect(func(code: String, msg: String) -> void: printerr("  net error: ", code, " ", msg))
+	if role == "hoststay":
+		Net.welcomed.connect(_on_hoststay_welcomed)
+		Net.create_room("host")
+		return
 	if role == "host":
 		Net.welcomed.connect(_on_host_welcomed)
 		Net.create_room("host")
@@ -65,6 +69,14 @@ func _on_guest_welcomed(_data: Dictionary) -> void:
 	print("  guest joined room: ", Net.room_code)
 	_spawn_main()
 	await _guest_checks()
+
+
+func _on_hoststay_welcomed(_data: Dictionary) -> void:
+	var f := FileAccess.open(code_file, FileAccess.WRITE)
+	f.store_string(Net.room_code)
+	f.close()
+	print("  hoststay room code: ", Net.room_code)
+	_spawn_main()
 
 
 func _spawn_main() -> void:

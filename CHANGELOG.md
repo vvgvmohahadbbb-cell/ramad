@@ -20,6 +20,8 @@
   name + health tag) and hold their spawn until the first state arrives instead of sliding to the
   world origin. Ghost zombies now use the same humanoid silhouette as the host's walkers.
 - Lobby scene (`src/ui/lobby.tscn`): play solo, host a room, or join by 6-character code.
+- Fixed: online players spawned on the same spot, so a teammate's avatar sat inside your own camera and
+  was invisible. Guests now spawn offset, and a teammate's name + health tag reads from across the map.
 - Fixed three relay bugs found by testing: the JSON helper ignored HTTP statuses; room leases were
   taken at creation instead of on first join; and a woken (hibernated) room object forgot its room
   code, so it could never release its lease — that one left the guard answering "busy" until the
