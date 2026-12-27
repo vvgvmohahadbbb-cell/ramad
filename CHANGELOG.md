@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0-dev] — 2026-12-27
+- Phase 3 server: Cloudflare Worker `ramad-online` with a `Room` Durable Object (WebSocket Hibernation,
+  relay only, 4-player cap, protocol version gate, host-left notice) and a `Budget` Durable Object that
+  refuses new rooms past 6 room-hours or 50,000 request-equivalents a day, with at most 2 live rooms.
+- Two-client automated test (15 checks) passing against a local `wrangler dev`.
+
 ## [0.2.0] — 2026-12-27
 - Phase 2, the game core: first-person player with touch controls (joystick, look drag, fire, reload,
   jump, sprint), a data-driven hitscan pistol, a walker that chases and hits, health/death/restart,

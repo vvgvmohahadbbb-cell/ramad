@@ -1,9 +1,14 @@
 # PROGRESS — read this first in every new session
 
 **Current phase:** 2 — Game core. **Status: automated round verified, waiting on the owner to play 0.2.0 on his phone.**
-**Next concrete step:** Phase 3 — online. Design first (protocol, room lifecycle, quota guard), then
-the Worker + Durable Object, then the two-client automated test. Phase 2's remaining item is the
-owner's own round on his phone (0.2.0) and any bugs he reports.
+**Next concrete step:** Phase 3 — online. Server side is written and passes its two-client test
+locally (15 checks). Next: deploy the Worker to Cloudflare, then build the Godot client netcode
+(room create/join, host snapshots, remote player rendering, reconnect), then wire the test into CI.
+
+Phase 3 state so far: `docs/ONLINE.md` (protocol v1, roles, budget math, idle-cost rules),
+`server/src/index.js` (Worker + `Room` Durable Object with WebSocket Hibernation + `Budget` guard),
+`server/test/two-clients.mjs` (two clients, roster, snapshot relay, version gate, full-room refusal,
+host-left notice). `npm test` in `server/` after `npx wrangler dev --local` passes 15/15.
 
 Phase 2 state so far: `src/main.tscn` (sandbox yard), `src/player/player.gd` (movement, look, health,
 death), `src/enemies/zombie.gd` (walker that chases and hits), `src/weapons/weapon.gd` (data-driven
@@ -30,7 +35,7 @@ APK+release job.
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
 | 1 Build pipeline | done — CI green, signed APKs published (v0.1.0, v0.1.1, v0.1.2) |
 | 2 Game core | done — automated round test green (14 checks); owner's phone round pending |
-| 3 Online | not started |
+| 3 Online | in progress — relay server + two-client test green locally; Godot client and deploy pending |
 | 4 Combat | not started |
 | 5 Maps and missions | not started |
 | 6 Progression | not started |

@@ -45,6 +45,31 @@ jobs:
       - name: Gameplay round test
         run: ./godot-bin/godot --headless --path . res://tests/test_gameplay.tscn
 
+  server:
+    name: Online relay tests
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install wrangler
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Start local relay
+        working-directory: server
+        run: |
+          npx wrangler dev --local --port 8787 > /tmp/wrangler.log 2>&1 &
+          for i in $(seq 1 40); do
+            sleep 2
+            if curl -s -m 2 http://127.0.0.1:8787/health | grep -q ramad; then echo "relay up"; break; fi
+          done
+          curl -s http://127.0.0.1:8787/health
+      - name: Two-client room test
+        working-directory: server
+        run: node test/two-clients.mjs http://127.0.0.1:8787
+
   build:
     name: Build signed APK
     needs: test
