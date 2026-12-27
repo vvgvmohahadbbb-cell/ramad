@@ -2,11 +2,12 @@
 
 Newest last. Each entry: what was decided, why, and what it rules out.
 
-## D-01 — Working name RAMAD (رَماد)
-2026-12-27. Three candidates were drafted (RAMAD, SIRAJ, HISN, GDD §17). RAMAD is used as the working
-title because it is short, pronounceable in both languages, matches the grey/ash palette, and carries
-no religious reading. The owner picks the final name; renaming touches `project.godot`, the Android
-package id, save path and README only. Rules out baking the name into file paths or class names.
+## D-01 — Name is RAMAD (رَماد) — chosen by the owner
+2026-12-27. Three candidates were drafted (RAMAD, SIRAJ, HISN, GDD §17). **The owner picked RAMAD**
+(main relayed his choice the same morning: «صاحب اللعبة اختار الاسم: رَماد (RAMAD). ثبّته نهائياً»).
+So the game name, the Android package id `com.vvgvmohahadbbb.ramad`, the repo name and the boot
+screen all use RAMAD, and it is final. Rules out renaming later; the only strings that would move are
+the ones already using it.
 
 ## D-02 — Godot 4.8-stable with GDScript, Compatibility renderer
 2026-12-27. 4.8-stable was released 2026-12-10 (verified on the Godot releases API) and the
@@ -82,3 +83,27 @@ The save file carries a `schema_version` and a migration function so updates nev
 2026-12-27. Quaternius (Zombie Apocalypse Kit, 50+ Low-Poly Guns) and Kenney packs are CC0 and
 low-poly enough for the target GPU. Every file is listed in CREDITS.md with licence and URL. Rules
 out rip-of-any-game assets, including "reference only" downloads.
+
+## D-12 — CI export details that are not obvious (measured, not guessed)
+2026-12-27. Verified by running a real export in the build sandbox before writing the workflow:
+- Godot 4.8's Android exporter **refuses to export** unless it can find a Java SDK, the Android SDK
+  package `platform-tools`, and **`build-tools/36.1.0`** specifically (35.0.0 is not enough), plus a
+  debug keystore configured either in the editor settings or in the preset. So CI installs JDK 17,
+  `platform-tools`, `build-tools;36.1.0`, `platforms;android-36`, and fills both debug and release
+  keystore fields in the preset from secrets.
+- Godot reads the SDK paths from `~/.config/godot/editor_settings-4.8.tres`
+  (`export/android/java_sdk_path`, `export/android/android_sdk_path`), so the workflow runs the editor
+  once to generate that file and then rewrites those two keys with the CI paths.
+- Export uses the **prebuilt Android templates** (`gradle_build/use_gradle_build=false`), so no Gradle
+  build runs in CI. Trade-off: no Android plugins, which nothing in the design needs (no native
+  WebRTC, no ads, no billing). If a plugin ever becomes necessary, this decision has to be revisited.
+- The templates download is 1.35 GB, so the workflow caches both the Godot binary and the extracted
+  templates under one cache key.
+- Verified locally: APK 51.7 MB, signed with the release key, package `com.vvgvmohahadbbb.ramad`,
+  versionCode 1, versionName 0.1.0, minSdk 24, targetSdk 36, both `arm64-v8a` and `armeabi-v7a`.
+
+## D-13 — Arabic font bundled from the start
+2026-12-27. Godot's default theme font has no Arabic glyphs, so Arabic labels render as boxes. Noto
+Kufi Arabic (SIL OFL, from Google Fonts) is bundled at `assets/fonts/NotoKufiArabic.ttf` and the boot
+screen verifies a real Arabic glyph renders (test `font has Arabic glyph ر`). Phase 2 turns this into
+a project theme instead of per-label overrides.

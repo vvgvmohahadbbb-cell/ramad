@@ -1,16 +1,22 @@
 # PROGRESS — read this first in every new session
 
-**Current phase:** 0 — Research and planning. **Status: complete** (docs written, pushed).
-**Next concrete step:** Phase 1 — create the Godot 4.8 project with a boot scene, Android export
-presets, the test job and the APK job in GitHub Actions, generate the release keystore, and publish
-the first APK release.
+**Current phase:** 1 — Build pipeline. **Status: in progress.**
+**Next concrete step:** get the first green CI run and a downloadable APK release, then have the owner
+install it on his phone.
+
+Done so far in Phase 1: Godot 4.8 project (`project.godot`, Compatibility renderer), boot screen
+(`src/ui/boot.tscn`) with the bundled Arabic font, headless test runner (12 checks, all green
+locally), Android export preset, release keystore generated (secrets: `KEYSTORE_B64`,
+`KEYSTORE_PASSWORD`, `KEYSTORE_ALIAS`), local release APK exported and verified (51.7 MB, signed,
+package `com.vvgvmohahadbbb.ramad`, minSdk 24, targetSdk 36), CI workflow with a test job and an
+APK+release job.
 
 ## Phase status
 
 | Phase | Status |
 | --- | --- |
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
-| 1 Build pipeline | not started |
+| 1 Build pipeline | in progress — project, preset, keystore, CI written; waiting on first green run |
 | 2 Game core | not started |
 | 3 Online | not started |
 | 4 Combat | not started |
