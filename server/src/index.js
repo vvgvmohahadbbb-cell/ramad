@@ -32,6 +32,10 @@ export default {
       if (!allowed.ok) return json({ error: allowed.reason }, 429);
       return json({ code: randomCode() });
     }
+    if (url.pathname === "/budget/state") {
+      const budget = env.BUDGET.get(env.BUDGET.idFromName("daily"));
+      return await budget.fetch(new Request("https://budget/state"));
+    }
     if (url.pathname === "/ws") {
       const code = (url.searchParams.get("room") || "").toUpperCase();
       if (code.length !== 6) return json({ error: "bad_room" }, 400);
@@ -50,10 +54,10 @@ export class Budget {
 
   async load() {
     const day = new Date().toISOString().slice(0, 10);
-    let data = await this.state.storage.get("day:v2");
+    let data = await this.state.storage.get("day:v3");
     if (!data || data.date !== day) {
       data = { date: day, seconds: 0, requests: 0, live: [] };
-      await this.state.storage.put("day:v2", data);
+      await this.state.storage.put("day:v3", data);
     }
     return data;
   }
@@ -62,6 +66,10 @@ export class Budget {
     const url = new URL(request.url);
     const id = url.searchParams.get("id") || "";
     if (url.pathname === "/allow") return json(await this.allowRoom());
+    if (url.pathname === "/state") {
+      const data = await this.load();
+      return json({ date: data.date, seconds: data.seconds, requests: data.requests, live: (data.live || []).length });
+    }
     if (url.pathname === "/open") return json(await this.markRoom(id, true));
     if (url.pathname === "/close") return json(await this.markRoom(id, false));
     if (url.pathname === "/report") {
@@ -77,7 +85,7 @@ export class Budget {
     if (open) rooms.set(id, Date.now());
     else rooms.delete(id);
     data.live = [...rooms.entries()];
-    await this.state.storage.put("day:v2", data);
+    await this.state.storage.put("day:v3", data);
     return { ok: true, live: rooms.size };
   }
 
@@ -91,13 +99,13 @@ export class Budget {
     const live = new Map(data.live || []);
     for (const [id, at] of live) {
       // Drop stale leases and any lease that never carried a real room code.
-      if (!id || id === "null" || id === "??????" || now - at > 2 * 60 * 60 * 1000) live.delete(id);
+      if (!id || id === "null" || id === "??????" || now - at > 10 * 60 * 1000) live.delete(id);
     }
     data.live = [...live.entries()];
     if (data.seconds >= MAX_SECONDS) return { ok: false, reason: "quota_seconds" };
     if (data.requests >= MAX_REQUESTS) return { ok: false, reason: "quota_requests" };
     if (live.size >= MAX_ROOMS) return { ok: false, reason: "busy" };
-    await this.state.storage.put("day:v2", data);
+    await this.state.storage.put("day:v3", data);
     return { ok: true };
   }
 
@@ -105,7 +113,7 @@ export class Budget {
     const data = await this.load();
     data.seconds += Math.max(0, seconds | 0);
     data.requests += Math.max(0, requests | 0);
-    await this.state.storage.put("day:v2", data);
+    await this.state.storage.put("day:v3", data);
   }
 }
 
@@ -142,8 +150,11 @@ export class Room {
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("expected websocket", { status: 400 });
     }
-    const code = new URL(request.url).searchParams.get("room") || this.code || "??????";
-    this.code = code;
+    const code = new URL(request.url).searchParams.get("room") || this.code || (await this.state.storage.get("code")) || "??????";
+    if (this.code == null) {
+      this.code = code;
+      await this.state.storage.put("code", code);
+    }
     const peers = this.peers();
     if (peers.length >= MAX_PLAYERS) {
       const pair = new WebSocketPair();
@@ -216,21 +227,26 @@ export class Room {
       this.broadcast({ t: "left", id: meta.id });
       if (meta.host) this.broadcast({ t: "host_left" });
     }
-    await this.settleIfEmpty();
+    await this.settleIfEmpty(ws);
   }
 
   async webSocketError(ws) {
     await this.webSocketClose(ws);
   }
 
-  async settleIfEmpty() {
-    const remaining = this.state.getWebSockets().length;
+  async settleIfEmpty(closedSocket = null) {
+    const remaining = this.state.getWebSockets().filter((socket) => {
+      if (socket === closedSocket) return false;
+      const meta = socket.deserializeAttachment() || {};
+      return meta.id && meta.id !== "pending";
+    }).length;
     if (remaining > 0 || this.closed) return;
     this.closed = true;
     const seconds = Math.max(0, Math.round((Date.now() - this.openedAt) / 1000));
+    const code = this.code || (await this.state.storage.get("code")) || "unknown";
     const budget = this.env.BUDGET.get(this.env.BUDGET.idFromName("daily"));
     await budget.fetch(new Request(`https://budget/report?seconds=${seconds}&requests=${Math.ceil(this.messages / 20)}`));
-    await budget.fetch(new Request(`https://budget/close?id=${this.code}`));
+    await budget.fetch(new Request(`https://budget/close?id=${code}`));
     await this.state.storage.put("closed_at", Date.now());
   }
 }

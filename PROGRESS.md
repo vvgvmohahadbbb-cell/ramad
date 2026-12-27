@@ -1,10 +1,16 @@
 # PROGRESS — read this first in every new session
 
 **Current phase:** 2 — Game core. **Status: automated round verified, waiting on the owner to play 0.2.0 on his phone.**
-**Next concrete step:** Phase 3 — finish the client: a lobby (create / join by code), remote player
-avatars driven by `peer` state messages with interpolation, host zombie snapshots rendered on clients,
-teammate names and health, reconnect within 30 s, and the «حدّث اللعبة» message on a protocol mismatch.
-Then the two-client criterion: two headless Godot instances in one room seeing the same zombies.
+**Next concrete step:** Phase 3 — the lobby: create a room / join by code from the menu, show the
+roster, and wire the «حدّث اللعبة» message for a protocol mismatch. Then reconnect within 30 s,
+teammate health and names on the HUD, and a strict two-client assertion that both sides agree on the
+zombie set. After that: run the room test in CI and ship 0.3.0 so the owner can actually play with a
+friend.
+
+**Phase 3 verified today (two real Godot instances, live relay):** host sees the guest's avatar;
+guest sees the host's avatar *and* the host-driven zombies rendered from snapshots
+(`tests/test_room.tscn`, 4/4 checks). Screenshot of the guest's screen: `/downloads/ramad-p3-guest.png`
+(host avatar on the right, host zombie on the left).
 
 Phase 3 relay is **deployed** at https://ramad-online.donya-block.workers.dev (health, room create,
 relay, version gate, full-room refusal, host-left notice all verified live: 15/15 in the Node
@@ -47,7 +53,7 @@ APK+release job.
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
 | 1 Build pipeline | done — CI green, signed APKs published (v0.1.0, v0.1.1, v0.1.2) |
 | 2 Game core | done — automated round test green (14 checks); owner's phone round pending |
-| 3 Online | in progress — relay deployed and verified live (15/15); Godot client netcode pending |
+| 3 Online | in progress — relay live; two-instance room test green (avatars + shared zombies); lobby and reconnect pending |
 | 4 Combat | not started |
 | 5 Maps and missions | not started |
 | 6 Progression | not started |

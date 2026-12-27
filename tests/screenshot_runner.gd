@@ -10,6 +10,7 @@ var _out: String = "/tmp/shot.png"
 var _wait_frames := 30
 var _frames := 0
 var _scenario := ""
+var _room := ""
 var _main: Node = null
 var player: Node = null
 
@@ -24,11 +25,24 @@ func _ready() -> void:
 		_wait_frames = int(args[2])
 	if args.size() > 3:
 		_scenario = args[3]
+	if args.size() > 4:
+		_room = args[4]
 	var packed := load(_target) as PackedScene
 	if packed == null:
 		printerr("cannot load scene: ", _target)
 		get_tree().quit(1)
 		return
+	if _room != "":
+		# Join the room first so main's _ready sees Net.room_code and enables netplay.
+		Net.welcomed.connect(_on_net_welcomed)
+		Net.join_room(_room, "guest")
+		return
+	_main = packed.instantiate()
+	add_child(_main)
+
+
+func _on_net_welcomed(_data: Dictionary) -> void:
+	var packed := load(_target) as PackedScene
 	_main = packed.instantiate()
 	add_child(_main)
 

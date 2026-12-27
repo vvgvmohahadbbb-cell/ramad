@@ -157,3 +157,9 @@ API token in the vault belongs to that account, which is also the one whose Disc
 from 6 to **4 room-hours** (≈1,840 GB-s) and stays at 50,000 request-equivalents and 2 live rooms, so
 the worst case leaves the bot its current headroom. Verified end to end: the two-client test passes
 15/15 against the live Worker, not only against `wrangler dev`.
+
+## D-19 — Zombie state travels as snapshots, never as simulation commands
+2026-12-27. Clients receive `snap` messages (id, position, rotation, hp, type) and interpolate. They
+never run zombie AI, never resolve damage and never spawn zombies on their own; the host owns all of
+it. This keeps client CPU free for rendering (the target phone is weak) and keeps one authoritative
+truth, at the cost of a client that looks wrong for ~100 ms when a packet is late.

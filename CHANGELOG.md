@@ -9,8 +9,15 @@
 - Relay deployed: https://ramad-online.donya-block.workers.dev
 - Godot side: `Net` autoload (create room over HTTPS, join over WSS, typed signals, queued join) and
   `tests/test_net.tscn`, which completes a real handshake against the live relay (4 checks).
-- Fixed: the JSON helper ignored HTTP statuses, and room leases were taken when a room was created
-  rather than when a player joined, which could leave the guard answering "busy" indefinitely.
+- Client netplay wired into the game: each player broadcasts its own state at 8 Hz, the host sends
+  zombie snapshots at 10 Hz, clients render remote avatars and ghost zombies with interpolation.
+- Two real Godot instances in one room (live relay): host sees the guest's avatar, guest sees the
+  host's avatar and the host's zombies. `tests/test_room.tscn`, 4/4 checks.
+- Fixed three relay bugs found by testing: the JSON helper ignored HTTP statuses; room leases were
+  taken at creation instead of on first join; and a woken (hibernated) room object forgot its room
+  code, so it could never release its lease — that one left the guard answering "busy" until the
+  lease expired. The code is now persisted in the object's storage, and `/budget/state` exposes the
+  counters.
 
 ## [0.2.0] — 2026-12-27
 - Phase 2, the game core: first-person player with touch controls (joystick, look drag, fire, reload,

@@ -20,6 +20,13 @@ var kills := 0
 var _spawn_timer := 1.0
 var _alive: Array[Node] = []
 
+# Online (Phase 3): remote teammates and host-driven zombies. Empty when offline.
+var _remote_players := {}
+var _ghost_zombies := {}
+var _net_state_timer := 0.0
+var _net_snap_timer := 0.0
+var netplay := false
+
 
 func _ready() -> void:
 	Game.reset_run()
@@ -51,6 +58,99 @@ func _ready() -> void:
 	player.weapon.fired.connect(_on_weapon_fired)
 	hud.set_health(player.health, player.max_health)
 	hud.set_kills(0)
+	_setup_netplay()
+
+
+func _setup_netplay() -> void:
+	netplay = Net.room_code != ""
+	if not netplay:
+		return
+	Net.peer_message.connect(_on_peer_message)
+	Net.peer_joined.connect(_on_peer_joined)
+	Net.peer_left.connect(_on_peer_left)
+	Net.host_left.connect(_on_host_left)
+	Net.disconnected.connect(func() -> void: netplay = false)
+	for entry in Net.players:
+		var id := String(entry.get("id", ""))
+		if id != "" and id != Net.my_id:
+			_add_remote_player(id, String(entry.get("n", "")))
+
+
+func _add_remote_player(id: String, display_name: String) -> void:
+	if _remote_players.has(id):
+		return
+	var avatar: Node3D = load("res://src/net/remote_player.gd").new()
+	avatar.setup(id, display_name)
+	avatar.position = player.position + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
+	add_child(avatar)
+	_remote_players[id] = avatar
+
+
+func _on_peer_joined(id: String, display_name: String) -> void:
+	_add_remote_player(id, display_name)
+
+
+func _on_peer_left(id: String) -> void:
+	if _remote_players.has(id):
+		_remote_players[id].queue_free()
+		_remote_players.erase(id)
+
+
+func _on_host_left() -> void:
+	netplay = false
+	hud.show_message("غادر المضيف")
+
+
+func _on_peer_message(from_id: String, message: Dictionary) -> void:
+	match String(message.get("t", "")):
+		"state":
+			var p: Array = message.get("p", [])
+			if p.size() < 6:
+				return
+			var avatar: Node3D = _remote_players.get(from_id)
+			if avatar == null:
+				_add_remote_player(from_id, "")
+				avatar = _remote_players.get(from_id)
+			if avatar != null:
+				avatar.apply_state(Vector3(float(p[0]), float(p[1]), float(p[2])), float(p[3]), float(p[5]))
+		"snap":
+			if Net.is_host:
+				return
+			var zombies: Array = message.get("z", [])
+			var seen := {}
+			for entry in zombies:
+				if entry.size() < 6:
+					continue
+				var id := str(entry[0])
+				seen[id] = true
+				var ghost: Node3D = _ghost_zombies.get(id)
+				if ghost == null:
+					ghost = load("res://src/net/ghost_zombie.gd").new()
+					add_child(ghost)
+					_ghost_zombies[id] = ghost
+				ghost.apply_state(Vector3(float(entry[1]), float(entry[2]), float(entry[3])), float(entry[5]))
+			for id in _ghost_zombies.keys():
+				if not seen.has(id):
+					_ghost_zombies[id].queue_free()
+					_ghost_zombies.erase(id)
+
+
+func _send_net_state() -> void:
+	var p := player.global_position
+	var yaw := player.rotation.y
+	Net.send({"t": "state", "p": [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(yaw, 0.01), 0.0, player.health, "pistol", 0]})
+
+
+func _send_snapshot() -> void:
+	var entries: Array = []
+	var index := 0
+	for zombie in _alive:
+		if not is_instance_valid(zombie):
+			continue
+		var p: Vector3 = zombie.global_position
+		entries.append([index, snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(zombie.rotation.y, 0.01), zombie.health, "walker"])
+		index += 1
+	Net.send({"t": "snap", "z": entries, "k": [kills, 0]})
 
 
 func _setup_environment() -> void:
@@ -76,6 +176,16 @@ func _setup_environment() -> void:
 
 
 func _process(delta: float) -> void:
+	if netplay:
+		_net_state_timer += delta
+		if _net_state_timer >= 0.125:
+			_net_state_timer = 0.0
+			_send_net_state()
+		if Net.is_host:
+			_net_snap_timer += delta
+			if _net_snap_timer >= 0.1:
+				_net_snap_timer = 0.0
+				_send_snapshot()
 	if player == null or player.dead:
 		return
 	_spawn_timer -= delta

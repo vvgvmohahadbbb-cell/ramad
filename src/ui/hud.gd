@@ -206,6 +206,18 @@ func flash_hit() -> void:
 	_hit_marker.color.a = 0.35
 
 
+func show_message(text: String) -> void:
+	var label := _make_label(text, 44, Color(0.95, 0.85, 0.55))
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.position = Vector2(-200, 120)
+	label.custom_minimum_size = Vector2(400, 0)
+	add_child(label)
+	await get_tree().create_timer(3.0).timeout
+	if is_instance_valid(label):
+		label.queue_free()
+
+
 func show_game_over(kills: int) -> void:
 	_game_over_score.text = "عدد القتلى: %d" % kills
 	_game_over.visible = true
