@@ -119,8 +119,8 @@ func _apply_look(look: Vector2) -> void:
 func _build_view_model() -> void:
 	# A cheap block pistol held low-right, so the screen never looks empty.
 	_view_model = Node3D.new()
-	_view_model.position = Vector3(0.36, -0.30, -0.50)
-	_view_model.scale = Vector3(0.62, 0.62, 0.62)
+	_view_model.position = Vector3(0.18, -0.42, -0.55)
+	_view_model.scale = Vector3(0.45, 0.45, 0.45)
 	_view_model.rotation_degrees = Vector3(0, -8, 0)
 	camera.add_child(_view_model)
 
@@ -196,7 +196,7 @@ func _process(delta: float) -> void:
 		var speed := Vector2(velocity.x, velocity.z).length()
 		_bob += delta * (6.0 + speed)
 		var amount := 0.004 + minf(speed, 7.0) * 0.0012
-		_view_model.position = Vector3(0.36, -0.30 + sin(_bob * 2.0) * amount, -0.50)
+		_view_model.position = Vector3(0.18, -0.42 + sin(_bob * 2.0) * amount, -0.55)
 		_view_model.rotation.z = sin(_bob) * amount * 2.0
 
 
