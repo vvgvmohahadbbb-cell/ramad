@@ -1,6 +1,6 @@
 # PROGRESS — read this first in every new session
 
-**Current phase:** 2 — Game core. **Status: automated round verified, waiting on the owner to play 0.2.0 on his phone.**
+**Current phase:** 3 — Online. **Status: core done and shipped in 0.3.0; polish items listed below.**
 **Fixed:** the teammate avatar was invisible because online players spawned at the same point, so the
 avatar sat inside the guest's own camera. Guests now spawn offset from the host, and the avatar holds
 its spawn until the first state arrives. A live two-instance capture now shows a blue teammate with a
@@ -58,7 +58,7 @@ APK+release job.
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
 | 1 Build pipeline | done — CI green, signed APKs published (v0.1.0, v0.1.1, v0.1.2) |
 | 2 Game core | done — automated round test green (14 checks); owner's phone round pending |
-| 3 Online | in progress — relay live; two-instance room test green (avatars + shared zombies); lobby and reconnect pending |
+| 3 Online | criterion met — two-instance test green, relay live, lobby shipped in 0.3.0; reconnect + version message + strict set comparison pending |
 | 4 Combat | not started |
 | 5 Maps and missions | not started |
 | 6 Progression | not started |

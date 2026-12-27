@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0] — 2026-12-27
+- Phase 3 online co-op, first playable version: a lobby to play solo, host a room, or join by code;
+  teammates and host-driven zombies rendered on every device; players spawn apart; a teammate carries
+  a name + health tag and a cyan marker so he can never be mistaken for a walker.
+- Relay live at https://ramad-online.donya-block.workers.dev with a daily guard (4 room-hours, 50k
+  request-equivalents, 2 live rooms) so the owner's Discord bot keeps its Cloudflare quota.
+- Verified with two real Godot instances in one room on the live relay (4/4 checks) and a live
+  screenshot of the guest's screen.
+- Not yet in this build: reconnect within 30 s, the «حدّث اللعبة» message on a protocol mismatch, and
+  a strict assertion that both clients agree on the exact zombie set.
+
 ## [0.3.0-dev] — 2026-12-27
 - Phase 3 server: Cloudflare Worker `ramad-online` with a `Room` Durable Object (WebSocket Hibernation,
   relay only, 4-player cap, protocol version gate, host-left notice) and a `Budget` Durable Object that
