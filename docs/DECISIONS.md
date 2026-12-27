@@ -107,3 +107,19 @@ out rip-of-any-game assets, including "reference only" downloads.
 Kufi Arabic (SIL OFL, from Google Fonts) is bundled at `assets/fonts/NotoKufiArabic.ttf` and the boot
 screen verifies a real Arabic glyph renders (test `font has Arabic glyph ر`). Phase 2 turns this into
 a project theme instead of per-label overrides.
+
+## D-14 — Signing key backup lives with the owner, never only in CI
+2026-12-27. The release keystore is in the repo secrets (`KEYSTORE_B64`), but if the repo or the
+secrets are ever lost, every future update breaks for anyone who installed the game. So the keystore
+file is also uploaded to the owner's own Google Drive (private, not shared) and its password is in a
+vault login entry named "RAMAD keystore". The key is never regenerated; a new key would force every
+player to uninstall and reinstall.
+
+## D-15 — Two CI traps worth remembering
+2026-12-27. Both cost a red run before they were found:
+- `android-actions/setup-android@v3` fails on current runners (`sdkmanager tools` no longer exists).
+  The workflow now uses the runner's preinstalled SDK at `$ANDROID_HOME` and calls its own
+  `sdkmanager` directly.
+- Godot's export-template directory is `4.8.stable` (dot), while the release tag is `4.8-stable`
+  (dash). Using the tag verbatim puts the templates in a directory Godot never reads, and the export
+  fails with "No export template found".
