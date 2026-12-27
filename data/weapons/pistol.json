@@ -1,0 +1,14 @@
+{
+  "id": "pistol",
+  "name_ar": "مسدس",
+  "name_en": "Sidearm",
+  "damage": 34.0,
+  "fire_rate": 0.28,
+  "mag_size": 12,
+  "reload_time": 1.15,
+  "spread_deg": 1.2,
+  "range": 90.0,
+  "pellets": 1,
+  "damage_type": "physical",
+  "auto": false
+}

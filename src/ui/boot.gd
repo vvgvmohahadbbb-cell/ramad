@@ -9,7 +9,7 @@ extends Control
 
 const GAME_NAME_AR := "رَماد"
 const GAME_NAME_EN := "RAMAD"
-const FONT_PATH := "res://assets/fonts/NotoKufiArabic.ttf"
+const FONT_PATH := "res://assets/fonts/NotoNaskhArabic.ttf"
 
 var _fps_label: Label
 var _elapsed := 0.0

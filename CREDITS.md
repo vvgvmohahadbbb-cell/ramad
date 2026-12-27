@@ -10,6 +10,7 @@ committed.
 | Zombie Apocalypse Kit (60 models, 4 characters, 4 enemies, props) | https://quaternius.com/packs/zombieapocalypsekit.html | CC0 | characters, zombies, environment props |
 | 50+ Low-Poly Guns | https://quaternius.itch.io/50-lowpoly-guns | CC0 | weapon models |
 | Animated Zombie Pack | https://quaternius.com/packs/animatedzombie.html | CC0 | fallback zombie with many animations |
+| Noto Naskh Arabic (UI font) | https://github.com/google/fonts/tree/main/ofl/notonaskharabic | SIL OFL 1.1 | Arabic UI text |
 | Kenney audio packs (impact, weapon, UI) | https://kenney.nl/assets | CC0 | sound effects |
 | OpenGameArt CC0 sound effects | https://opengameart.org | CC0 | ambience, stingers (each file credited individually when added) |
 

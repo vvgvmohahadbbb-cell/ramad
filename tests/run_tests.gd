@@ -14,6 +14,7 @@ func _init() -> void:
 	_test_boot_scene()
 	_test_font()
 	_test_export_preset()
+	_test_text_shaping()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -52,11 +53,28 @@ func _test_boot_scene() -> void:
 
 
 func _test_font() -> void:
-	_ok(ResourceLoader.exists("res://assets/fonts/NotoKufiArabic.ttf"), "Arabic font is present")
-	var font := load("res://assets/fonts/NotoKufiArabic.ttf") as Font
+	_ok(ResourceLoader.exists("res://assets/fonts/NotoNaskhArabic.ttf"), "Arabic font is present")
+	var font := load("res://assets/fonts/NotoNaskhArabic.ttf") as Font
 	_ok(font != null, "Arabic font loads")
 	if font != null:
 		_ok(font.has_char("ر".unicode_at(0)), "font has Arabic glyph ر")
+		_ok(font.has_char("د".unicode_at(0)), "font has Arabic glyph د")
+
+
+func _test_text_shaping() -> void:
+	# Arabic needs the Advanced text server (HarfBuzz shaping + bidi). The
+	# Fallback server would render the word reversed and disconnected.
+	var ts := TextServerManager.get_primary_interface()
+	_ok(ts != null, "a text server is active")
+	if ts != null:
+		_ok(ts.get_name().contains("HarfBuzz") or ts.get_name().contains("ICU"), "primary text server does bidi + shaping (%s)" % ts.get_name())
+	var title := "رَماد"
+	var expected := [0x631, 0x64e, 0x645, 0x627, 0x62f]
+	var ok_codes := true
+	for i in expected.size():
+		if title.unicode_at(i) != expected[i]:
+			ok_codes = false
+	_ok(ok_codes, "title string is the expected codepoint sequence (reh, fatha, meem, alef, dal)")
 
 
 func _test_export_preset() -> void:

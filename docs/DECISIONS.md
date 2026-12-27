@@ -102,11 +102,20 @@ out rip-of-any-game assets, including "reference only" downloads.
 - Verified locally: APK 51.7 MB, signed with the release key, package `com.vvgvmohahadbbb.ramad`,
   versionCode 1, versionName 0.1.0, minSdk 24, targetSdk 36, both `arm64-v8a` and `armeabi-v7a`.
 
-## D-13 — Arabic font bundled from the start
-2026-12-27. Godot's default theme font has no Arabic glyphs, so Arabic labels render as boxes. Noto
-Kufi Arabic (SIL OFL, from Google Fonts) is bundled at `assets/fonts/NotoKufiArabic.ttf` and the boot
-screen verifies a real Arabic glyph renders (test `font has Arabic glyph ر`). Phase 2 turns this into
-a project theme instead of per-label overrides.
+## D-13 — Arabic font: Noto Naskh Arabic, and how Arabic rendering is verified
+2026-12-27. Godot's default theme font has no Arabic glyphs, so Arabic labels render as boxes. The
+first build bundled Noto Kufi Arabic. Its letterforms made «رَماد» look possibly reversed: in Kufi,
+ر is a vertical stem with a bowl and د is a wedge, so the word reads strangely to anyone expecting
+normal forms. Switched to **Noto Naskh Arabic** (SIL OFL), which is also Android's own Arabic style.
+Verification method, kept for future font changes:
+1. Render the same string with an independent shaper — Pillow + libraqm (HarfBuzz), which is what
+   browsers use — from the same font file, and compare the two images side by side and by pixel diff.
+2. Assert the codepoint sequence of the string in a test (reh, fatha, meem, alef, dal).
+3. Assert the active text server is the shaping one ("ICU / HarfBuzz / Graphite"), because the
+   Fallback server would silently render Arabic reversed and disconnected.
+4. Render the reversed string as a contrast image: if the game ever matched *that*, it would be
+   broken. It does not.
+Phase 2 turns the per-label font override into a project theme.
 
 ## D-14 — Signing key backup lives with the owner, never only in CI
 2026-12-27. The release keystore is in the repo secrets (`KEYSTORE_B64`), but if the repo or the

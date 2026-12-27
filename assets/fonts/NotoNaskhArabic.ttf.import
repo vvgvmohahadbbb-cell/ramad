@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://du21j24ehy2k2"
-path="res://.godot/imported/NotoKufiArabic.ttf-cc1a9d46deeffa91dd4aa4145abaa48e.fontdata"
+uid="uid://nl5oakwu6n86"
+path="res://.godot/imported/NotoNaskhArabic.ttf-1ff9c9babb2d2de91ff922a1b51ec2eb.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/NotoKufiArabic.ttf"
-dest_files=["res://.godot/imported/NotoKufiArabic.ttf-cc1a9d46deeffa91dd4aa4145abaa48e.fontdata"]
+source_file="res://assets/fonts/NotoNaskhArabic.ttf"
+dest_files=["res://.godot/imported/NotoNaskhArabic.ttf-1ff9c9babb2d2de91ff922a1b51ec2eb.fontdata"]
 
 [params]
 
