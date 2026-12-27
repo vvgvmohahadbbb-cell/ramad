@@ -4,7 +4,13 @@
 - Phase 3 server: Cloudflare Worker `ramad-online` with a `Room` Durable Object (WebSocket Hibernation,
   relay only, 4-player cap, protocol version gate, host-left notice) and a `Budget` Durable Object that
   refuses new rooms past 6 room-hours or 50,000 request-equivalents a day, with at most 2 live rooms.
-- Two-client automated test (15 checks) passing against a local `wrangler dev`.
+- Two-client automated test (15 checks) passing against a local `wrangler dev` and against the live
+  deployment.
+- Relay deployed: https://ramad-online.donya-block.workers.dev
+- Godot side: `Net` autoload (create room over HTTPS, join over WSS, typed signals, queued join) and
+  `tests/test_net.tscn`, which completes a real handshake against the live relay (4 checks).
+- Fixed: the JSON helper ignored HTTP statuses, and room leases were taken when a room was created
+  rather than when a player joined, which could leave the guard answering "busy" indefinitely.
 
 ## [0.2.0] — 2026-12-27
 - Phase 2, the game core: first-person player with touch controls (joystick, look drag, fire, reload,

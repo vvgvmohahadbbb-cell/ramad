@@ -13,8 +13,9 @@ function randomCode(len = 6) {
   return out;
 }
 
-function json(obj) {
+function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
+    status,
     headers: { "content-type": "application/json", "access-control-allow-origin": "*" },
   });
 }
@@ -49,17 +50,20 @@ export class Budget {
 
   async load() {
     const day = new Date().toISOString().slice(0, 10);
-    let data = await this.state.storage.get("day");
+    let data = await this.state.storage.get("day:v2");
     if (!data || data.date !== day) {
-      data = { date: day, seconds: 0, requests: 0, rooms: [] };
-      await this.state.storage.put("day", data);
+      data = { date: day, seconds: 0, requests: 0, live: [] };
+      await this.state.storage.put("day:v2", data);
     }
     return data;
   }
 
   async fetch(request) {
     const url = new URL(request.url);
+    const id = url.searchParams.get("id") || "";
     if (url.pathname === "/allow") return json(await this.allowRoom());
+    if (url.pathname === "/open") return json(await this.markRoom(id, true));
+    if (url.pathname === "/close") return json(await this.markRoom(id, false));
     if (url.pathname === "/report") {
       await this.report(Number(url.searchParams.get("seconds") || 0), Number(url.searchParams.get("requests") || 0));
       return json({ ok: true });
@@ -67,19 +71,33 @@ export class Budget {
     return json({ ok: false, error: "unknown" }, 404);
   }
 
+  async markRoom(id, open) {
+    const data = await this.load();
+    const rooms = new Map(data.live || []);
+    if (open) rooms.set(id, Date.now());
+    else rooms.delete(id);
+    data.live = [...rooms.entries()];
+    await this.state.storage.put("day:v2", data);
+    return { ok: true, live: rooms.size };
+  }
+
   async allowRoom() {
     const data = await this.load();
     // Guard well under the account's shared free-tier limits (DECISIONS D-07).
-    const MAX_SECONDS = 6 * 3600;
+    const MAX_SECONDS = 4 * 3600;
     const MAX_REQUESTS = 50000;
     const MAX_ROOMS = 2;
     const now = Date.now();
-    data.rooms = data.rooms.filter((r) => now - r.at < 45 * 60 * 1000);
+    const live = new Map(data.live || []);
+    for (const [id, at] of live) {
+      // Drop stale leases and any lease that never carried a real room code.
+      if (!id || id === "null" || id === "??????" || now - at > 2 * 60 * 60 * 1000) live.delete(id);
+    }
+    data.live = [...live.entries()];
     if (data.seconds >= MAX_SECONDS) return { ok: false, reason: "quota_seconds" };
     if (data.requests >= MAX_REQUESTS) return { ok: false, reason: "quota_requests" };
-    if (data.rooms.length >= MAX_ROOMS) return { ok: false, reason: "busy" };
-    data.rooms.push({ at: now });
-    await this.state.storage.put("day", data);
+    if (live.size >= MAX_ROOMS) return { ok: false, reason: "busy" };
+    await this.state.storage.put("day:v2", data);
     return { ok: true };
   }
 
@@ -87,7 +105,7 @@ export class Budget {
     const data = await this.load();
     data.seconds += Math.max(0, seconds | 0);
     data.requests += Math.max(0, requests | 0);
-    await this.state.storage.put("day", data);
+    await this.state.storage.put("day:v2", data);
   }
 }
 
@@ -161,6 +179,10 @@ export class Room {
       }
       const peers = this.peers().filter((p) => p.id !== "pending");
       const isHost = peers.length === 0;
+      if (peers.length === 0) {
+        const budget = this.env.BUDGET.get(this.env.BUDGET.idFromName("daily"));
+        await budget.fetch(new Request(`https://budget/open?id=${this.code}`));
+      }
       const id = "p" + Math.random().toString(36).slice(2, 8);
       ws.serializeAttachment({ id, name: String(msg.n || "").slice(0, 24), host: isHost });
       ws.send(JSON.stringify({
@@ -208,6 +230,7 @@ export class Room {
     const seconds = Math.max(0, Math.round((Date.now() - this.openedAt) / 1000));
     const budget = this.env.BUDGET.get(this.env.BUDGET.idFromName("daily"));
     await budget.fetch(new Request(`https://budget/report?seconds=${seconds}&requests=${Math.ceil(this.messages / 20)}`));
+    await budget.fetch(new Request(`https://budget/close?id=${this.code}`));
     await this.state.storage.put("closed_at", Date.now());
   }
 }

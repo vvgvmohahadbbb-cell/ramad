@@ -1,13 +1,21 @@
 # PROGRESS — read this first in every new session
 
 **Current phase:** 2 — Game core. **Status: automated round verified, waiting on the owner to play 0.2.0 on his phone.**
-**Next concrete step:** Phase 3 — Godot client netcode: room create/join over the deployed Worker,
-host snapshots at 10 Hz, remote player avatars with interpolation, teammate health names, reconnect
-within 30 s, and the in-game "update the game" message on a protocol mismatch. Then a two-client test
-driven from two headless Godot instances against the live relay.
+**Next concrete step:** Phase 3 — finish the client: a lobby (create / join by code), remote player
+avatars driven by `peer` state messages with interpolation, host zombie snapshots rendered on clients,
+teammate names and health, reconnect within 30 s, and the «حدّث اللعبة» message on a protocol mismatch.
+Then the two-client criterion: two headless Godot instances in one room seeing the same zombies.
 
 Phase 3 relay is **deployed** at https://ramad-online.donya-block.workers.dev (health, room create,
-relay and the version gate all verified live, 15/15 checks).
+relay, version gate, full-room refusal, host-left notice all verified live: 15/15 in the Node
+two-client test, and the Godot client handshake 4/4 in `tests/test_net.tscn`).
+
+Client side so far: `src/net/net.gd` (autoload `Net`): create a room over HTTPS, join over WSS, typed
+signals for welcome/joined/left/host_left/peer_message/error, and a queued join so the message is not
+lost while the socket is still connecting. Known server gotcha fixed today: `json()` ignored the HTTP
+status, and room leases were taken at creation time, so two test rooms made the guard answer "busy"
+for good; leases now open on first join, close when the room empties, and stale/invalid ones are
+pruned (storage key `day:v2`).
 
 Phase 3 state so far: `docs/ONLINE.md` (protocol v1, roles, budget math, idle-cost rules),
 `server/src/index.js` (Worker + `Room` Durable Object with WebSocket Hibernation + `Budget` guard),

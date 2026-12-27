@@ -17,6 +17,7 @@ boot_splash/show_image=false
 [autoload]
 
 Game="*res://src/autoload/game.gd"
+Net="*res://src/net/net.gd"
 
 [display]
 
