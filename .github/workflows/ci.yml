@@ -148,12 +148,6 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" build/*.apk --clobber
           else
-            gh release create "$TAG" build/*.apk \
-              --title "RAMAD $VERSION" \
-              --notes "APK موقّع للأندرويد. نزّله من هنا مباشرة على الجوال.
-
-Signed Android APK. Download directly on the phone.
-
-$(cat CHANGELOG.md | head -20)"
+            gh release create "$TAG" build/*.apk --title "RAMAD $VERSION" --notes-file RELEASE_NOTES.md
           fi
           gh release view "$TAG" --json url -q .url
