@@ -66,6 +66,9 @@ func _process(_delta: float) -> void:
 func _apply_scenario() -> void:
 	if _main == null:
 		return
+	if _scenario == "lobby_code":
+		_main.call("show_room_code", "K7M2QX")
+		return
 	player = _main.get("player")
 	if player == null:
 		return

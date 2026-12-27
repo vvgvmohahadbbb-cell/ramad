@@ -70,6 +70,10 @@ func _build() -> void:
 	_join_button.pressed.connect(_on_join)
 	join_row.add_child(_join_button)
 
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 16)
+	box.add_child(gap)
+
 	_code_label = _label("", 26, Color(0.85, 0.75, 0.45))
 	box.add_child(_code_label)
 
@@ -91,7 +95,8 @@ func _label(text: String, size: int, color: Color) -> Label:
 func _button(text: String, color: Color) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(420, 96)
+	button.custom_minimum_size = Vector2(520, 96)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 34)
 	if _font != null:
 		button.add_theme_font_override("font", _font)
@@ -137,10 +142,14 @@ func _on_join() -> void:
 	Net.join_room(code, "لاعب")
 
 
+func show_room_code(code: String) -> void:
+	_code_label.text = "كود الغرفة: %s" % code
+	_set_busy(false, "انتظر صاحبك يدخل بنفس الكود")
+
+
 func _on_welcomed(data: Dictionary) -> void:
 	if Net.is_host:
-		_code_label.text = "كود الغرفة: %s" % Net.room_code
-		_set_busy(false, "انتظر صاحبك يدخل بنفس الكود")
+		show_room_code(Net.room_code)
 		await get_tree().create_timer(1.5).timeout
 	_enter_game()
 
@@ -152,6 +161,15 @@ func _enter_game() -> void:
 
 
 func _on_net_error(code: String, message: String) -> void:
+	if code == "version":
+		# The server refused this build: say so and where the new one is.
+		_set_busy(false, "نسختك قديمة — نزّل الجديدة من صفحة التحميل")
+		var link := _label("github.com/vvgvmohahadbbb-cell/ramad/releases", 20, Color(0.55, 0.72, 0.95))
+		add_child(link)
+		link.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		link.position = Vector2(-320, -120)
+		link.custom_minimum_size = Vector2(640, 0)
+		return
 	_set_busy(false, "%s (%s)" % [message if message != "" else "خطأ", code])
 
 
