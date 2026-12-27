@@ -78,7 +78,9 @@ jobs:
 
       - name: Install Godot and export templates
         run: |
-          mkdir -p godot-bin templates ~/.local/share/godot/export_templates/${GODOT_VERSION}
+          TVER=$(echo "$GODOT_VERSION" | sed 's/-stable/.stable/')
+          echo "TEMPLATE_DIR=$TVER" >> "$GITHUB_ENV"
+          mkdir -p godot-bin templates ~/.local/share/godot/export_templates/$TVER
           if [ ! -x godot-bin/godot ]; then
             curl -sSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
             unzip -q -o /tmp/godot.zip -d /tmp/godot
@@ -90,7 +92,8 @@ jobs:
             unzip -q -o /tmp/templates.tpz -d /tmp/tpl
             mv /tmp/tpl/templates/* templates/
           fi
-          cp templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
+          cp templates/* ~/.local/share/godot/export_templates/$TVER/
+          ls ~/.local/share/godot/export_templates/$TVER/ | head -5
           ./godot-bin/godot --version
 
       - name: Import project and configure editor settings
