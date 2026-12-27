@@ -87,3 +87,12 @@ None known. The only build in the wild is the boot screen (v0.1.2).
   with that token.
 - Cloudflare free-plan numbers and the quota design: DECISIONS.md D-07. No D1. Hibernation only.
 - Owner's phone: 720×1600, PowerVR Rogue GE8320, 3 GB RAM, no computer.
+
+## Lobby / UI screenshots (2026-12-27)
+- Lobby buttons are 520x96 minimum, centred; a 16 px spacer separates the join row from the room-code line.
+- `tests/screenshot_runner.gd` scenario `lobby_code` is handled before the `player == null` guard (it used to
+  return early, so the code line never rendered). Run it at the phone's real aspect:
+  `xvfb-run -a <godot> --path . --rendering-driver opengl3 --resolution 720x1600 res://tests/screenshot_runner.tscn -- res://src/ui/lobby.tscn <out.png> 25 lobby_code`
+- No Android emulator in this environment: no `/dev/kvm`, no vmx/svm in `/proc/cpuinfo`, no emulator binary.
+  x86_64 system images need KVM; arm images under TCG are unusably slow. Engine-rendered frames are the only
+  in-house capture until a real device screenshot exists — never label them as "from the installed APK".
