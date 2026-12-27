@@ -91,9 +91,9 @@ None known. The only build in the wild is the boot screen (v0.1.2).
 ## Current phase (2026-12-27): Phase 3 polish -> 0.4.0
 - Done this build: single-colour lobby, real-looking code field, smoke gradient background, version
   label, guest reconnect (4 s retries inside a 30 s window), «حدّث اللعبة» on protocol mismatch.
-- Known gap: mid-match reconnect re-joins the room but does not resync the zombie state yet, so a
-  reconnected guest can see a slightly different set. Next concrete step: on rejoin, the host resends
-  a full zombie snapshot to the returning client.
+- Known gap: the drop-then-reconnect path is implemented but was never reproduced in an automated
+  test (killing one socket mid-match). Next concrete step: a test that closes the guest socket on
+  purpose and asserts the rejoin. After that, Phase 4: eight zombie types with distinct silhouettes.
 
 ## Lobby / UI screenshots (2026-12-27)
 - Lobby buttons are 520x96 minimum, centred; a 16 px spacer separates the join row from the room-code line.

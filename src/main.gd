@@ -27,6 +27,14 @@ var _net_state_timer := 0.0
 var _net_snap_timer := 0.0
 var netplay := false
 
+# A guest that drops mid-match retries the same room for 30 s before the match
+# is restarted as a solo run (Phase 3 polish).
+const RECONNECT_WINDOW_MS := 30000
+const RECONNECT_DELAY_S := 4.0
+var _reconnecting := false
+var _reconnect_until := 0
+var _reconnect_timer := 0.0
+
 
 func _ready() -> void:
 	Game.reset_run()
@@ -73,9 +81,8 @@ func _setup_netplay() -> void:
 	Net.peer_joined.connect(_on_peer_joined)
 	Net.peer_left.connect(_on_peer_left)
 	Net.host_left.connect(_on_host_left)
-	Net.disconnected.connect(func() -> void:
-		netplay = false
-		hud.show_message("انقطع الاتصال — صرت تلعب لحالك"))
+	Net.disconnected.connect(_on_net_disconnected)
+	Net.welcomed.connect(_on_net_welcomed)
 	for entry in Net.players:
 		var id := String(entry.get("id", ""))
 		if id != "" and id != Net.my_id:
@@ -159,6 +166,53 @@ func _send_snapshot() -> void:
 	Net.send({"t": "snap", "z": entries, "k": [kills, 0]})
 
 
+func _on_net_disconnected() -> void:
+	if Net.is_host:
+		# The host owns the room: if the relay drops, the match carries on alone.
+		netplay = false
+		hud.show_message("انقطع الاتصال — صرت تلعب لحالك")
+		return
+	_reconnecting = true
+	_reconnect_until = Time.get_ticks_msec() + RECONNECT_WINDOW_MS
+	_reconnect_timer = RECONNECT_DELAY_S
+	hud.show_message("انقطع الاتصال — إعادة المحاولة")
+
+
+func _tick_reconnect(delta: float) -> void:
+	if Time.get_ticks_msec() >= _reconnect_until:
+		_reconnecting = false
+		# Nothing came back inside the window: restart as a clean solo match so the
+		# player is never stuck in a world nobody simulates.
+		Net.close()
+		netplay = false
+		hud.show_message("تعذّر الرجوع للغرفة — لعبة منفردة")
+		await get_tree().create_timer(1.5).timeout
+		if is_inside_tree():
+			get_tree().reload_current_scene()
+		return
+	_reconnect_timer -= delta
+	if _reconnect_timer <= 0.0:
+		_reconnect_timer = RECONNECT_DELAY_S
+		Net.join_room(Net.room_code, "لاعب")
+
+
+func _on_net_welcomed(_data: Dictionary) -> void:
+	if not _reconnecting:
+		return
+	_reconnecting = false
+	netplay = true
+	# The rejoin hands us a fresh id and the current player list: rebuild avatars.
+	for id in _remote_players.keys():
+		if is_instance_valid(_remote_players[id]):
+			_remote_players[id].queue_free()
+	_remote_players.clear()
+	for entry in Net.players:
+		var id := String(entry.get("id", ""))
+		if id != "" and id != Net.my_id:
+			_add_remote_player(id, String(entry.get("n", "")))
+	hud.show_message("رجعت للغرفة")
+
+
 func _setup_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
@@ -182,6 +236,8 @@ func _setup_environment() -> void:
 
 
 func _process(delta: float) -> void:
+	if _reconnecting:
+		_tick_reconnect(delta)
 	if netplay:
 		_net_state_timer += delta
 		if _net_state_timer >= 0.125:

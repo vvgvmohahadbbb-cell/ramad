@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1] — 2026-12-27
+- Mid-match reconnect for guests: when the relay drops, the client keeps playing and retries the same
+  room every 4 s for 30 s, then rebuilds the teammate list from the server's player list and says
+  «رجعت للغرفة». If nothing comes back, the match restarts as a clean solo run instead of leaving the
+  player in a world nobody simulates. A host that drops keeps its own match and is told so.
+- Verified: headless 17/17, gameplay 14/14, two live instances in one room 4/4. The drop itself was
+  not reproduced in a test yet.
+
 ## [0.4.0] — 2026-12-27
 - Lobby redesigned on one colour system: the three buttons share a single dark slate style, the room
   code field reads as a field (darker fill, 2 px border, «أدخل الكود» placeholder that clears on
