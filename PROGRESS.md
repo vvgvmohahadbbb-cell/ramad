@@ -1,10 +1,14 @@
 # PROGRESS — read this first in every new session
 
 **Current phase:** 2 — Game core. **Status: in progress (code runs, not yet a playable round on the phone).**
-**Next concrete step (Phase 2, in order):** (1) muzzle flash + hit feedback so firing reads on screen;
-(2) style the restart button and the game-over panel; (3) automated gameplay test (zombie chases,
-pistol kills it, player dies at 0 HP, reload works); (4) bump to 0.2.0 and publish; (5) ask the owner
-to play a round on his phone.
+**Next concrete step (Phase 2, in order):** (1) automated gameplay test (zombie chases, pistol
+damages and kills it, reload refills the mag, player dies at 0 HP, scene restarts); (2) shrink/tune the
+weapon view model for narrow screens; (3) bump to 0.2.0, push (no `[skip ci]`), verify the CI version
+check and the release; (4) send the owner 4–5 fresh in-game screenshots and ask him to play one round.
+
+Done since the WIP commit: weapon view model with bob + recoil, muzzle flash, health bar fill with
+green→yellow→red ramp and captions (الذخيرة / القتلى), centred game-over panel with a real button that
+hides HUD and touch controls, warm directional light with distinct ground/wall/sky colours.
 
 Phase 2 state so far: `src/main.tscn` (sandbox yard), `src/player/player.gd` (movement, look, health,
 death), `src/enemies/zombie.gd` (walker that chases and hits), `src/weapons/weapon.gd` (data-driven
