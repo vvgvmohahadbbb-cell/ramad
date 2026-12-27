@@ -48,9 +48,9 @@ func _build() -> void:
 	fire.pressed.connect(func() -> void: fire_requested.emit())
 	var reload := _make_button("تلقيم", Vector2(-250, -390), Vector2(130, 96), Color(0.25, 0.25, 0.30, 0.7))
 	reload.pressed.connect(func() -> void: reload_requested.emit())
-	var jump := _make_button("قفز", Vector2(-430, -180), Vector2(120, 120), Color(0.22, 0.22, 0.26, 0.7))
+	var jump := _make_button("قفز", Vector2(-600, -170), Vector2(120, 120), Color(0.22, 0.22, 0.26, 0.7))
 	jump.pressed.connect(func() -> void: _jump_queued = true)
-	var sprint := _make_button("جري", Vector2(-440, -330), Vector2(120, 96), Color(0.22, 0.22, 0.26, 0.7))
+	var sprint := _make_button("جري", Vector2(-600, -320), Vector2(120, 96), Color(0.22, 0.22, 0.26, 0.7))
 	sprint.button_pressed = false
 	sprint.toggle_mode = true
 	sprint.toggled.connect(func(on: bool) -> void: sprinting = on)

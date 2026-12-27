@@ -11,6 +11,7 @@ var _wait_frames := 30
 var _frames := 0
 var _scenario := ""
 var _main: Node = null
+var player: Node = null
 
 
 func _ready() -> void:
@@ -36,6 +37,8 @@ func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames == 3 and _scenario != "":
 		_apply_scenario()
+	if _scenario == "shoot" and _frames == _wait_frames - 2 and player != null:
+		player.call("fire")
 	if _frames < _wait_frames:
 		return
 	var image := get_viewport().get_texture().get_image()
@@ -47,7 +50,7 @@ func _process(_delta: float) -> void:
 func _apply_scenario() -> void:
 	if _main == null:
 		return
-	var player: Node = _main.get("player")
+	player = _main.get("player")
 	if player == null:
 		return
 	match _scenario:

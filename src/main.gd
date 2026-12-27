@@ -57,10 +57,10 @@ func _setup_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.07, 0.08, 0.11)
+	env.background_color = Color(0.10, 0.14, 0.22)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.35, 0.38, 0.45)
-	env.ambient_light_energy = 1.6
+	env.ambient_light_color = Color(0.30, 0.36, 0.48)
+	env.ambient_light_energy = 1.1
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.10, 0.11, 0.14)
 	env.fog_density = 0.006
@@ -68,9 +68,9 @@ func _setup_environment() -> void:
 	add_child(world_env)
 
 	var moon := DirectionalLight3D.new()
-	moon.light_color = Color(0.55, 0.62, 0.85)
-	moon.light_energy = 1.9
-	moon.rotation_degrees = Vector3(-55, 35, 0)
+	moon.light_color = Color(0.85, 0.82, 0.70)
+	moon.light_energy = 2.4
+	moon.rotation_degrees = Vector3(-48, 40, 0)
 	moon.shadow_enabled = false
 	add_child(moon)
 
@@ -121,3 +121,5 @@ func _on_weapon_fired(hit: bool) -> void:
 
 func _on_player_died() -> void:
 	hud.show_game_over(kills)
+	if touch != null:
+		touch.visible = false

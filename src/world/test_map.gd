@@ -29,16 +29,16 @@ func _build_floor() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(YARD_SIZE, YARD_SIZE)
 	mesh.mesh = plane
-	mesh.material_override = _material(Color(0.30, 0.31, 0.29))
+	mesh.material_override = _material(Color(0.33, 0.31, 0.27))
 	body.add_child(mesh)
 
 
 func _build_walls() -> void:
 	var half := YARD_SIZE * 0.5
-	_add_block(Vector3(0, 1.6, -half), Vector3(YARD_SIZE, 3.2, 0.6), Color(0.38, 0.38, 0.41))
-	_add_block(Vector3(0, 1.6, half), Vector3(YARD_SIZE, 3.2, 0.6), Color(0.38, 0.38, 0.41))
-	_add_block(Vector3(-half, 1.6, 0), Vector3(0.6, 3.2, YARD_SIZE), Color(0.38, 0.38, 0.41))
-	_add_block(Vector3(half, 1.6, 0), Vector3(0.6, 3.2, YARD_SIZE), Color(0.38, 0.38, 0.41))
+	_add_block(Vector3(0, 1.6, -half), Vector3(YARD_SIZE, 3.2, 0.6), Color(0.30, 0.33, 0.40))
+	_add_block(Vector3(0, 1.6, half), Vector3(YARD_SIZE, 3.2, 0.6), Color(0.30, 0.33, 0.40))
+	_add_block(Vector3(-half, 1.6, 0), Vector3(0.6, 3.2, YARD_SIZE), Color(0.30, 0.33, 0.40))
+	_add_block(Vector3(half, 1.6, 0), Vector3(0.6, 3.2, YARD_SIZE), Color(0.30, 0.33, 0.40))
 
 
 func _build_cover() -> void:
@@ -50,7 +50,7 @@ func _build_cover() -> void:
 	for i in blocks.size():
 		var pos: Vector3 = blocks[i]
 		var size := Vector3(3.0, pos.y * 2.0, 3.0)
-		_add_block(Vector3(pos.x, size.y * 0.5, pos.z), size, Color(0.42, 0.40, 0.35))
+		_add_block(Vector3(pos.x, size.y * 0.5, pos.z), size, Color(0.44, 0.40, 0.32))
 
 
 func _add_block(pos: Vector3, size: Vector3, color: Color) -> void:
