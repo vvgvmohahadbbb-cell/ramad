@@ -1,9 +1,13 @@
 # PROGRESS — read this first in every new session
 
 **Current phase:** 2 — Game core. **Status: automated round verified, waiting on the owner to play 0.2.0 on his phone.**
-**Next concrete step:** Phase 3 — online. Server side is written and passes its two-client test
-locally (15 checks). Next: deploy the Worker to Cloudflare, then build the Godot client netcode
-(room create/join, host snapshots, remote player rendering, reconnect), then wire the test into CI.
+**Next concrete step:** Phase 3 — Godot client netcode: room create/join over the deployed Worker,
+host snapshots at 10 Hz, remote player avatars with interpolation, teammate health names, reconnect
+within 30 s, and the in-game "update the game" message on a protocol mismatch. Then a two-client test
+driven from two headless Godot instances against the live relay.
+
+Phase 3 relay is **deployed** at https://ramad-online.donya-block.workers.dev (health, room create,
+relay and the version gate all verified live, 15/15 checks).
 
 Phase 3 state so far: `docs/ONLINE.md` (protocol v1, roles, budget math, idle-cost rules),
 `server/src/index.js` (Worker + `Room` Durable Object with WebSocket Hibernation + `Budget` guard),
@@ -35,7 +39,7 @@ APK+release job.
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
 | 1 Build pipeline | done — CI green, signed APKs published (v0.1.0, v0.1.1, v0.1.2) |
 | 2 Game core | done — automated round test green (14 checks); owner's phone round pending |
-| 3 Online | in progress — relay server + two-client test green locally; Godot client and deploy pending |
+| 3 Online | in progress — relay deployed and verified live (15/15); Godot client netcode pending |
 | 4 Combat | not started |
 | 5 Maps and missions | not started |
 | 6 Progression | not started |

@@ -141,3 +141,19 @@ number came from `VERSION`. A wrong number on the first screen costs more trust 
 export preset (`version/name`, `version/code`) before exporting, and then **fails the build** unless
 the packaged `assets/project.binary`, the manifest `versionName` and `VERSION` all match. A unit test
 also asserts project setting == `VERSION` file.
+
+## D-17 — Host promotion is out of scope for 1.0
+2026-12-27. When the host disconnects, the room tells everyone `host_left` and the session ends with a
+prompt to start a new room. Promoting another player mid-mission means transferring the whole zombie
+simulation state and re-basing every client's world, which is a large feature with its own bugs; the
+co-op session is short (8–15 minutes) and re-hosting is cheap. Revisit only if the owner reports it as
+a real annoyance.
+
+## D-18 — The relay is deployed on the account that also runs the Discord bot
+2026-12-27. Deployed: `https://ramad-online.donya-block.workers.dev` (Worker `ramad-online`, Durable
+Object classes `Room` and `Budget`; no D1, no KV, no other resource touched). The owner's Cloudflare
+API token in the vault belongs to that account, which is also the one whose Discord bot already uses
+~8,750 of the 13,000 GB-s/day of Durable Object duration. Because of that the daily guard was lowered
+from 6 to **4 room-hours** (≈1,840 GB-s) and stays at 50,000 request-equivalents and 2 live rooms, so
+the worst case leaves the bot its current headroom. Verified end to end: the two-client test passes
+15/15 against the live Worker, not only against `wrangler dev`.
