@@ -53,10 +53,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK setup
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKM=$(command -v sdkmanager || ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "SDKMANAGER=$SDKM" >> "$GITHUB_ENV"
+          echo "using sdkmanager: $SDKM"
+          "$SDKM" --version
 
       - name: Android SDK packages
-        run: sdkmanager "platform-tools" "build-tools;36.1.0" "platforms;android-36"
+        run: |
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "build-tools;36.1.0" "platforms;android-36"
+          ls "$ANDROID_HOME/build-tools"
 
       - name: Cache Godot binary and templates
         uses: actions/cache@v4
