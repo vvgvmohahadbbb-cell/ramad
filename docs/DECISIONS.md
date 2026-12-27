@@ -132,3 +132,12 @@ player to uninstall and reinstall.
 - Godot's export-template directory is `4.8.stable` (dot), while the release tag is `4.8-stable`
   (dash). Using the tag verbatim puts the templates in a directory Godot never reads, and the export
   fails with "No export template found".
+
+## D-16 — One source of truth for the version number
+2026-12-27. The first 0.1.1 screenshot showed `v0.1.0` because the screen read
+`application/config/version` from `project.godot`, which was maintained by hand, while the release
+number came from `VERSION`. A wrong number on the first screen costs more trust than a crash, so:
+`VERSION` is the only file anyone edits; the workflow writes it into `project.godot` and into the
+export preset (`version/name`, `version/code`) before exporting, and then **fails the build** unless
+the packaged `assets/project.binary`, the manifest `versionName` and `VERSION` all match. A unit test
+also asserts project setting == `VERSION` file.

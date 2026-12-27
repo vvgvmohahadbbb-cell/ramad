@@ -39,6 +39,13 @@ func _test_project() -> void:
 	_ok(main_scene != "" and ResourceLoader.exists(main_scene), "main scene exists (%s)" % main_scene)
 	var renderer := str(ProjectSettings.get_setting("rendering/renderer/rendering_method", ""))
 	_ok(renderer == "gl_compatibility", "renderer is gl_compatibility (low-end GPU target)")
+	var f := FileAccess.open(ProjectSettings.globalize_path("res://VERSION"), FileAccess.READ)
+	var file_version := f.get_as_text().strip_edges() if f != null else ""
+	if f != null:
+		f.close()
+	var project_version := str(ProjectSettings.get_setting("application/config/version", ""))
+	_ok(file_version != "" and file_version == project_version,
+		"on-screen version (%s) matches VERSION file (%s)" % [project_version, file_version])
 
 
 func _test_boot_scene() -> void:

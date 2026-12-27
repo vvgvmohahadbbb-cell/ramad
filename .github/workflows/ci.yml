@@ -126,6 +126,9 @@ jobs:
           CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
           echo "VERSION=$VERSION CODE=$CODE"
           sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
+          # single source of truth: VERSION drives the on-screen version too
+          sed -i "s|^config/version=.*|config/version=\"$VERSION\"|" project.godot
+          grep '^config/version' project.godot
           sed -i "s|^version/name=.*|version/name=\"$VERSION\"|" export_presets.cfg
           KS="$GITHUB_WORKSPACE/release.keystore"
           sed -i "s|^keystore/release=\"\"|keystore/release=\"$KS\"|" export_presets.cfg
@@ -143,11 +146,19 @@ jobs:
           ./godot-bin/godot --headless --path . --export-release "Android" "build/ramad-${VERSION}.apk" 2>&1 | tail -25
           ls -l build/
 
-      - name: Verify APK signature and manifest
+      - name: Verify APK signature, manifest and on-screen version
         run: |
           APK=$(ls build/*.apk | head -1)
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging "$APK" | head -6
+          VERSION=$(cat VERSION)
+          PACKED=$(unzip -p "$APK" assets/project.binary | strings | awk '/application\/config\/version/{getline; print; exit}')
+          BADGE=$(unzip -p "$APK" AndroidManifest.xml >/dev/null 2>&1; "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          echo "VERSION file=$VERSION packed=$PACKED manifest=$BADGE"
+          if [ "$PACKED" != "$VERSION" ] || [ "$BADGE" != "$VERSION" ]; then
+            echo "::error::version mismatch: file=$VERSION packed=$PACKED manifest=$BADGE"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2] — 2026-12-27
+- The version shown on screen is now derived from the `VERSION` file at build time (the workflow
+  writes it into `project.godot` before export), so the screen, the manifest `versionName` and the
+  release tag cannot drift apart.
+- CI now fails the build if the version inside the packaged `project.binary`, the manifest
+  `versionName`, and the `VERSION` file disagree.
+- New test: the project's version setting must equal the `VERSION` file.
+
 ## [0.1.1] — 2026-12-27
 - Switched the bundled Arabic font from Noto Kufi Arabic to Noto Naskh Arabic: in Kufi, ر is a
   vertical stem and د a wedge, so «رَماد» can read as if it were reversed. Naskh is Android's own
