@@ -1,0 +1,17 @@
+# Godot 4
+.godot/
+*.translation
+export_templates/
+# Secrets - never commit
+*.keystore
+*.jks
+keystore.b64
+*.env
+.env
+# Build output
+build/
+*.apk
+*.aab
+# OS
+.DS_Store
+Thumbs.db

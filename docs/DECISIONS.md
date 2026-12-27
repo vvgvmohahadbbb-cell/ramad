@@ -1,0 +1,84 @@
+# Decisions log
+
+Newest last. Each entry: what was decided, why, and what it rules out.
+
+## D-01 — Working name RAMAD (رَماد)
+2026-12-27. Three candidates were drafted (RAMAD, SIRAJ, HISN, GDD §17). RAMAD is used as the working
+title because it is short, pronounceable in both languages, matches the grey/ash palette, and carries
+no religious reading. The owner picks the final name; renaming touches `project.godot`, the Android
+package id, save path and README only. Rules out baking the name into file paths or class names.
+
+## D-02 — Godot 4.8-stable with GDScript, Compatibility renderer
+2026-12-27. 4.8-stable was released 2026-12-10 (verified on the Godot releases API) and the
+`barichello/godot-ci:4.8` image exists, so CI has a matching toolchain. GDScript because the brief
+asks for a text-based project that can be built and tested from a command line. Compatibility
+(GLES3) because the target GPU is a PowerVR Rogue GE8320, where Forward+ is not viable.
+Fallback: 4.7.2-stable if 4.8's Android export proves broken in CI. Rules out C# (heavier build,
+no need).
+
+## D-03 — APK built in GitHub Actions, never locally
+2026-12-27. Local Android export needs JDK 17 + Android SDK/NDK; the local sandbox has JDK 11 and no
+SDK, and the owner has no computer, so the only reproducible build path is CI. Locally I run headless
+Godot for logic tests and screenshots. Rules out "build the APK on my machine and attach it".
+
+## D-04 — Public repository, APK as a GitHub Release asset
+2026-12-27. The brief wants friends to download without an account, and the owner's earlier private
+repos made release links 404 for his friends. Public repo, release assets attached by CI. Rules out
+private repo + Drive-only distribution (Drive is nearly full and older links die).
+
+## D-05 — Fixed release keystore from day one
+2026-12-27. Android refuses to install an update signed with a different key, and the owner will
+update often. One keystore, generated once in Phase 1, stored base64 in repo secrets, with a backup
+copy handed to the owner. Rules out per-build debug keys.
+
+## D-06 — Host-authoritative netcode, relay-only server
+2026-12-27. The brief puts the zombie simulation on a player's device and the server as a relay.
+That keeps the Durable Object's CPU per message tiny (free plan: 10 ms CPU per invocation) and avoids
+simulating 40 zombies in a Worker. Clients interpolate; the host is the truth. Rules out
+server-authoritative physics, which the free plan cannot afford.
+
+## D-07 — Online stays inside the shared Cloudflare free quota (hibernation only, no D1)
+2026-12-27. Verified against the live Cloudflare docs:
+- Workers Free: 100,000 requests/day, 10 ms CPU per invocation.
+- Durable Objects Free: 100,000 requests/day; **incoming WebSocket messages are billed at a 20:1
+  ratio** (100 incoming messages = 5 requests); **outgoing WebSocket messages are free**;
+  **duration 13,000 GB-s/day**; free plan allows SQLite-backed objects only; if the account's daily
+  rows-read/rows-written limit is hit, objects cannot even start until 00:00 UTC.
+- D1 Free: 5M rows read / 100k rows written per day.
+
+Main reported the same account's real state: D1 reads already exhausted this week, and the Discord
+bot already at ~19 hours/day of DO duration (~8,750 of the 13,000 GB-s). So **duration is the scarce
+resource**, not messages.
+
+Design consequences, all mandatory:
+1. **WebSocket Hibernation API only.** The room object sleeps whenever no player is sending; no
+   alarms, no polling loops, no per-tick storage writes. An empty or idle room must cost ~0.
+2. **No D1, no KV polling.** Room state lives in the object's SQLite storage, written at room start
+   and room end only. Nothing in this project touches the D1 quota the bot depends on.
+3. **Budget math per hour of 4-player play:** inbound ≈ 34 msg/s (host snapshot 10 Hz + 3 clients at
+   8 Hz) ≈ 122k messages/hour ≈ **6,100 request-equivalents**; outgoing free; duration 0.128 GB ×
+   3,600 s ≈ **460 GB-s**. So the binding limit is roughly **9 room-hours/day** at most, and we
+   guard far below it.
+4. **Daily guard + concurrency cap:** a single Budget object tracks room-seconds and request
+   equivalents per UTC day and refuses new rooms at **6 room-hours/day or 50,000 request-equivalents**,
+   whichever comes first, with a clear Arabic message. Max **2 concurrent rooms**.
+5. **Solo play is offline by default.** A solo online room costs the same duration as a 4-player one,
+   so the game never opens a room for one player unless he explicitly hosts.
+Rules out: server-side simulation, D1-backed accounts, matchmaking polling, and any always-on object.
+
+## D-08 — No real-money systems, no ads, no timers
+2026-12-27. The brief forbids real-money purchases, and the reference game's review complaints are
+mostly about monetisation and grind. Crates are earned, mods are removable, the shop is deterministic.
+
+## D-09 — Data-driven content (weapons, enemies, waves in `data/`)
+2026-12-27. Balance passes should not touch code, and automated tests can drive content directly.
+Rules out hard-coded stat tables in scripts.
+
+## D-10 — Local save only in 1.0, schema-versioned
+2026-12-27. Cloud saves would need accounts and storage quota the free plan does not have to spare.
+The save file carries a `schema_version` and a migration function so updates never wipe progress.
+
+## D-11 — Assets strictly CC0
+2026-12-27. Quaternius (Zombie Apocalypse Kit, 50+ Low-Poly Guns) and Kenney packs are CC0 and
+low-poly enough for the target GPU. Every file is listed in CREDITS.md with licence and URL. Rules
+out rip-of-any-game assets, including "reference only" downloads.
