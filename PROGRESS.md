@@ -13,6 +13,11 @@ primitive humanoid zombie (head tilted forward, torso, outstretched arms, legs) 
 built from boxes in `src/enemies/zombie.gd::_build_body()`. The weapon view model sits low-centre at
 45% scale so it clears the touch buttons.
 
+Weapon placement rule (from the owner's feedback): about a quarter of the gun visible in the
+bottom-right, big enough to read as "gun in hand", never touching the fire/reload/jump/sprint buttons.
+Current values: `_view_model.position = Vector3(0.27, -0.29, -0.52)`, `scale 0.6`,
+`rotation (-4, -16, -6)`. Tune only together with a screenshot check.
+
 Known rough edges: the zombie reads dark from a distance (cloth/skin contrast still to tune), and the
 eight enemy silhouettes (tall, wide, crawler, armoured...) belong to Phase 4.
 
