@@ -13,6 +13,13 @@
   zombie snapshots at 10 Hz, clients render remote avatars and ghost zombies with interpolation.
 - Two real Godot instances in one room (live relay): host sees the guest's avatar, guest sees the
   host's avatar and the host's zombies. `tests/test_room.tscn`, 4/4 checks.
+- Fixed a real gameplay bug the owner's screenshot review exposed: **clients were running their own
+  zombie simulation** (main spawned walkers on every device), so a guest saw local zombies as well as
+  the host's. Clients now never spawn zombies (D-19); they only render the host's snapshots.
+- Teammate avatars are now deliberately unlike walkers (upright blue body, skin head, cyan marker,
+  name + health tag) and hold their spawn until the first state arrives instead of sliding to the
+  world origin. Ghost zombies now use the same humanoid silhouette as the host's walkers.
+- Lobby scene (`src/ui/lobby.tscn`): play solo, host a room, or join by 6-character code.
 - Fixed three relay bugs found by testing: the JSON helper ignored HTTP statuses; room leases were
   taken at creation instead of on first join; and a woken (hibernated) room object forgot its room
   code, so it could never release its lease — that one left the guard answering "busy" until the

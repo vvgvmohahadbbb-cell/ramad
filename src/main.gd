@@ -188,6 +188,9 @@ func _process(delta: float) -> void:
 				_send_snapshot()
 	if player == null or player.dead:
 		return
+	# Clients never simulate zombies: the host owns them and sends snapshots (D-19).
+	if netplay and not Net.is_host:
+		return
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0 and _alive.size() < MAX_ALIVE:
 		_spawn_timer = SPAWN_INTERVAL

@@ -1,6 +1,13 @@
 # PROGRESS — read this first in every new session
 
 **Current phase:** 2 — Game core. **Status: automated round verified, waiting on the owner to play 0.2.0 on his phone.**
+**Open bug (next session, first thing):** on the guest's screen the teammate avatar is created and
+receives state (`_remote_players` size 1, confirmed by a diagnostic print) but is **not visible in the
+captured frame**. Suspects, in order: the avatar's node is being placed before `player` has settled,
+the capsule/label are being culled, or the scenario teleport fights the lerp. Until a screenshot shows
+a blue teammate with a name tag next to a green walker, the "players are distinguishable" requirement
+is NOT met.
+
 **Next concrete step:** Phase 3 — the lobby: create a room / join by code from the menu, show the
 roster, and wire the «حدّث اللعبة» message for a protocol mismatch. Then reconnect within 30 s,
 teammate health and names on the HUD, and a strict two-client assertion that both sides agree on the

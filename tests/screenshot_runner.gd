@@ -10,6 +10,7 @@ var _out: String = "/tmp/shot.png"
 var _wait_frames := 30
 var _frames := 0
 var _scenario := ""
+var _applied := false
 var _room := ""
 var _main: Node = null
 var player: Node = null
@@ -49,7 +50,8 @@ func _on_net_welcomed(_data: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
-	if _frames == 3 and _scenario != "":
+	if _scenario != "" and not _applied and _main != null and _frames >= 3:
+		_applied = true
 		_apply_scenario()
 	if _scenario == "shoot" and _frames == _wait_frames - 2 and player != null:
 		player.call("fire")
@@ -87,5 +89,20 @@ func _apply_scenario() -> void:
 			if _scenario == "shoot":
 				player.call("fire")
 				player.call("fire")
+		"online":
+			# Frame a teammate and a host-driven zombie together, so a viewer can
+			# tell them apart from the picture alone.
+			var forward: Vector3 = -player.global_transform.basis.z
+			var right: Vector3 = player.global_transform.basis.x
+			var avatars: Dictionary = _main.get("_remote_players")
+			print("DIAG remote_players=", avatars.size(), " ghosts=", _main.get("_ghost_zombies").size(), " netplay=", _main.get("netplay"), " is_host=", Net.is_host, " players=", Net.players.size())
+			for id in avatars.keys():
+				var spot: Vector3 = player.global_position + forward * 6.0 + right * 1.6
+				avatars[id].apply_state(spot, PI, 100.0)
+				avatars[id].global_position = spot
+			var ghost: Node3D = load("res://src/net/ghost_zombie.gd").new()
+			_main.add_child(ghost)
+			ghost.global_position = player.global_position + forward * 5.0 - right * 2.2
+			ghost.apply_state(ghost.global_position, 60.0)
 		"death":
 			player.call("take_damage", 999.0, "physical", Vector3.ZERO)
