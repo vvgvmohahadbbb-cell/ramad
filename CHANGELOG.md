@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0] — 2026-12-27
+- Lobby redesigned on one colour system: the three buttons share a single dark slate style, the room
+  code field reads as a field (darker fill, 2 px border, «أدخل الكود» placeholder that clears on
+  typing), and the flat black background is now a grey-to-black smoke gradient with a faint warm glow
+  behind the wordmark. The build version sits small at the bottom of the screen.
+- Guest reconnect: a dropped client retries its room every 4 s inside a 30 s window before it gives up,
+  and the in-game HUD says so when the connection ends mid-match.
+- Protocol mismatch now shows «نسختك قديمة — حدّث اللعبة» plus the releases URL instead of a bare error.
+- Verified: headless suite 17/17, live relay 4/4, screenshots at 720x1600 portrait.
+
 ## [0.3.0] — 2026-12-27
 - Phase 3 online co-op, first playable version: a lobby to play solo, host a room, or join by code;
   teammates and host-driven zombies rendered on every device; players spawn apart; a teammate carries

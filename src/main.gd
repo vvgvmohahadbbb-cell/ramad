@@ -73,7 +73,9 @@ func _setup_netplay() -> void:
 	Net.peer_joined.connect(_on_peer_joined)
 	Net.peer_left.connect(_on_peer_left)
 	Net.host_left.connect(_on_host_left)
-	Net.disconnected.connect(func() -> void: netplay = false)
+	Net.disconnected.connect(func() -> void:
+		netplay = false
+		hud.show_message("انقطع الاتصال — صرت تلعب لحالك"))
 	for entry in Net.players:
 		var id := String(entry.get("id", ""))
 		if id != "" and id != Net.my_id:

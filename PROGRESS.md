@@ -88,6 +88,13 @@ None known. The only build in the wild is the boot screen (v0.1.2).
 - Cloudflare free-plan numbers and the quota design: DECISIONS.md D-07. No D1. Hibernation only.
 - Owner's phone: 720×1600, PowerVR Rogue GE8320, 3 GB RAM, no computer.
 
+## Current phase (2026-12-27): Phase 3 polish -> 0.4.0
+- Done this build: single-colour lobby, real-looking code field, smoke gradient background, version
+  label, guest reconnect (4 s retries inside a 30 s window), «حدّث اللعبة» on protocol mismatch.
+- Known gap: mid-match reconnect re-joins the room but does not resync the zombie state yet, so a
+  reconnected guest can see a slightly different set. Next concrete step: on rejoin, the host resends
+  a full zombie snapshot to the returning client.
+
 ## Lobby / UI screenshots (2026-12-27)
 - Lobby buttons are 520x96 minimum, centred; a 16 px spacer separates the join row from the room-code line.
 - `tests/screenshot_runner.gd` scenario `lobby_code` is handled before the `player == null` guard (it used to
