@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0] — 2026-12-27
+- Phase 2, the game core: first-person player with touch controls (joystick, look drag, fire, reload,
+  jump, sprint), a data-driven hitscan pistol, a walker that chases and hits, health/death/restart,
+  a walled test yard, and an Arabic HUD (health with a colour ramp, ammo, kills, crosshair, hit flash,
+  centred game-over panel).
+- Visible weapon in hand with bob and recoil, muzzle flash, and a primitive humanoid walker with a
+  limp walk cycle instead of a capsule.
+- New automated gameplay test (14 checks): a walker spawns, closes distance, damages the player, dies
+  to pistol fire, the kill counter rises, reload refills the magazine, the player dies at 0 HP, the
+  game-over panel hides the HUD, and a restart comes up healthy with a reset counter.
+- Fixed a real bug the test caught: the camera was never named, so the weapon's raycast could not find
+  it and **no shot could ever hit anything**.
+
 ## [0.1.2] — 2026-12-27
 - The version shown on screen is now derived from the `VERSION` file at build time (the workflow
   writes it into `project.godot` before export), so the screen, the manifest `versionName` and the

@@ -38,6 +38,7 @@ func _ready() -> void:
 	add_child(shape)
 
 	camera = Camera3D.new()
+	camera.name = "Camera3D"
 	camera.position = Vector3(0, 1.62, 0)
 	camera.fov = 78.0
 	camera.current = true

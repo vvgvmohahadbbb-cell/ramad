@@ -31,10 +31,10 @@ var _skin_mat: StandardMaterial3D
 func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.42
-	capsule.height = 1.6
+	capsule.radius = 0.45
+	capsule.height = 1.85
 	shape.shape = capsule
-	shape.position = Vector3(0, 0.8, 0)
+	shape.position = Vector3(0, 0.92, 0)
 	add_child(shape)
 
 	_build_body()
