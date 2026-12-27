@@ -4,7 +4,9 @@
 **Next concrete step:** Phase 2 — game core (touch controls, first-person camera, pistol, one zombie,
 health/death/restart, test map). Before writing gameplay, ask nothing: the brief says continue.
 
-First APK: https://github.com/vvgvmohahadbbb-cell/ramad/releases/download/v0.1.0/ramad-0.1.0.apk
+Current APK (latest): https://github.com/vvgvmohahadbbb-cell/ramad/releases/download/v0.1.2/ramad-0.1.2.apk
+Version flow: edit `VERSION` only; CI writes it into project.godot + the export preset and fails if the
+packaged version, the manifest versionName and `VERSION` disagree (DECISIONS D-16).
 
 Done so far in Phase 1: Godot 4.8 project (`project.godot`, Compatibility renderer), boot screen
 (`src/ui/boot.tscn`) with the bundled Arabic font, headless test runner (12 checks, all green
@@ -18,7 +20,7 @@ APK+release job.
 | Phase | Status |
 | --- | --- |
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
-| 1 Build pipeline | done — CI green, signed APK published (v0.1.0) |
+| 1 Build pipeline | done — CI green, signed APKs published (v0.1.0, v0.1.1, v0.1.2) |
 | 2 Game core | not started |
 | 3 Online | not started |
 | 4 Combat | not started |
@@ -28,10 +30,10 @@ APK+release job.
 | 8 Release 1.0 | not started |
 
 ## Known bugs
-None. The only build in the wild is the boot screen (v0.1.0).
+None known. The only build in the wild is the boot screen (v0.1.2).
 
 ## Verified build facts (do not re-derive)
-- Release APK v0.1.0: 51,684,013 bytes, signed, package `com.vvgvmohahadbbb.ramad`, versionCode 1,
+- Release APK v0.1.2: 51,622,960 bytes (v0.1.0 was 51,684,013), signed, package `com.vvgvmohahadbbb.ramad`, versionCode 1,
   versionName 0.1.0, minSdk 24, targetSdk 36, arm64-v8a + armeabi-v7a, label `RAMAD`.
 - CI: `.github/workflows/ci.yml` — job 1 headless tests, job 2 signed APK + GitHub Release.
 - Signing keystore: repo secrets `KEYSTORE_B64` / `KEYSTORE_PASSWORD` / `KEYSTORE_ALIAS` (= ramad).
