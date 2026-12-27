@@ -1,8 +1,17 @@
 # PROGRESS — read this first in every new session
 
-**Current phase:** 1 — Build pipeline. **Status: done, waiting on the owner's install report.**
-**Next concrete step:** Phase 2 — game core (touch controls, first-person camera, pistol, one zombie,
-health/death/restart, test map). Before writing gameplay, ask nothing: the brief says continue.
+**Current phase:** 2 — Game core. **Status: in progress (code runs, not yet a playable round on the phone).**
+**Next concrete step (Phase 2, in order):** (1) muzzle flash + hit feedback so firing reads on screen;
+(2) style the restart button and the game-over panel; (3) automated gameplay test (zombie chases,
+pistol kills it, player dies at 0 HP, reload works); (4) bump to 0.2.0 and publish; (5) ask the owner
+to play a round on his phone.
+
+Phase 2 state so far: `src/main.tscn` (sandbox yard), `src/player/player.gd` (movement, look, health,
+death), `src/enemies/zombie.gd` (walker that chases and hits), `src/weapons/weapon.gd` (data-driven
+hitscan pistol from `data/weapons/pistol.json`), `src/ui/hud.gd` (health, ammo, kills, crosshair, hit
+flash, game over), `src/ui/touch_controls.gd` (joystick, look drag, fire/reload/jump/sprint buttons),
+`src/world/test_map.gd` (walled yard, spawn ring), `src/autoload/game.gd` (run stats + settings).
+Screenshot tooling: `tests/screenshot_runner.tscn` with scenarios `zombie`, `shoot`, `death`.
 
 Current APK (latest): https://github.com/vvgvmohahadbbb-cell/ramad/releases/download/v0.1.2/ramad-0.1.2.apk
 Version flow: edit `VERSION` only; CI writes it into project.godot + the export preset and fails if the
@@ -21,7 +30,7 @@ APK+release job.
 | --- | --- |
 | 0 Research and planning | done — docs/GDD.md, docs/PLAN.md, docs/DECISIONS.md |
 | 1 Build pipeline | done — CI green, signed APKs published (v0.1.0, v0.1.1, v0.1.2) |
-| 2 Game core | not started |
+| 2 Game core | in progress — code runs headless and renders; no gameplay test yet |
 | 3 Online | not started |
 | 4 Combat | not started |
 | 5 Maps and missions | not started |
