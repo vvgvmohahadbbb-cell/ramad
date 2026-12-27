@@ -26,6 +26,16 @@ rare early.
 - Staged screenshots: `ramad-p4-types.png` (line-up, all eight labelled), `ramad-p4-crowd.png` (mixed
   crowd walking in).
 
+## Slice 2 — wave director (0.6.0)
+
+- Waves: 4, 6, 8 … walkers, at most 8 alive, 6 s breather between waves.
+- Unlocks: walkers and runners from wave 1, crawlers from 2, screamers from 3, spitters from 4,
+  soldiers and brutes from 5, bloaters from 6.
+- Silhouettes pushed apart (brute ~1.6x a walker's width, crawler under 0.75 of its height), palette cut
+  to two skin and two cloth tones so shape carries the read, crawler rebuilt as a prone man on his arms.
+- Tests: 29/29 headless including the wave curve; staged frames for the line-up, the crawler close-up
+  and a wave.
+
 ### Not done yet in Phase 4
 Nine weapons, four equipment items, wave director, elite traits, damage types and resistances, hit
 markers, damage numbers, kill feedback, online damage events.

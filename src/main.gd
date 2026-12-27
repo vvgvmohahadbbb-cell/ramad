@@ -6,19 +6,18 @@ extends Node3D
 const PLAYER_SCRIPT := "res://src/player/player.gd"
 const ZOMBIE_SCRIPT := "res://src/enemies/zombie.gd"
 const ZOMBIE_TYPES := "res://src/enemies/zombie_types.gd"
+const WAVE_SCRIPT := "res://src/world/wave_director.gd"
 const MAP_SCRIPT := "res://src/world/test_map.gd"
 const HUD_SCRIPT := "res://src/ui/hud.gd"
 const TOUCH_SCRIPT := "res://src/ui/touch_controls.gd"
 
-const MAX_ALIVE := 8
-const SPAWN_INTERVAL := 2.5
 
 var player: CharacterBody3D
 var hud: CanvasLayer
 var touch: CanvasLayer
 var map: Node3D
 var kills := 0
-var _spawn_timer := 1.0
+var waves: Node
 var _alive: Array[Node] = []
 
 # Online (Phase 3): remote teammates and host-driven zombies. Empty when offline.
@@ -71,6 +70,12 @@ func _ready() -> void:
 	player.weapon.fired.connect(_on_weapon_fired)
 	hud.set_health(player.health, player.max_health)
 	hud.set_kills(0)
+	waves = load(WAVE_SCRIPT).new()
+	waves.name = "Waves"
+	add_child(waves)
+	waves.wave_started.connect(_on_wave_started)
+	waves.wave_cleared.connect(_on_wave_cleared)
+	waves.begin()
 	_setup_netplay()
 
 
@@ -254,15 +259,26 @@ func _process(delta: float) -> void:
 	# Clients never simulate zombies: the host owns them and sends snapshots (D-19).
 	if netplay and not Net.is_host:
 		return
-	_spawn_timer -= delta
-	if _spawn_timer <= 0.0 and _alive.size() < MAX_ALIVE:
-		_spawn_timer = SPAWN_INTERVAL
-		_spawn_zombie()
+	if waves != null:
+		var next_type := String(waves.tick(delta, _alive.size()))
+		if next_type != "":
+			_spawn_zombie(next_type)
 
 
-func _spawn_zombie() -> void:
+func _on_wave_started(index: int, total: int) -> void:
+	if hud != null:
+		hud.set_wave(index)
+		hud.show_message("الموجة %d — %d" % [index, total])
+
+
+func _on_wave_cleared(index: int) -> void:
+	if hud != null:
+		hud.show_message("خلصت الموجة %d" % index)
+
+
+func _spawn_zombie(type_id := "walker") -> void:
 	var zombie: CharacterBody3D = load(ZOMBIE_SCRIPT).new()
-	zombie.type_id = _pick_type()
+	zombie.type_id = type_id
 	zombie.name = "Zombie"
 	var points: Array = map.spawn_points
 	if points.is_empty():
@@ -272,28 +288,6 @@ func _spawn_zombie() -> void:
 	add_child(zombie)
 	zombie.died.connect(_on_zombie_died)
 	_alive.append(zombie)
-
-
-## Weighted pick across the eight archetypes. The heavy ones (brute, bloater,
-## soldier) only become common once the run is under way.
-func _pick_type() -> String:
-	var table: Dictionary = load(ZOMBIE_TYPES).TYPES
-	var total := 0.0
-	var weights: Array = []
-	for id in table.keys():
-		var w := float(table[id].get("weight", 10))
-		if id in ["brute", "bloater", "soldier"]:
-			w *= clampf(float(kills) / 10.0, 0.25, 1.0)
-		weights.append([id, w])
-		total += w
-	if total <= 0.0:
-		return "walker"
-	var roll := randf() * total
-	for entry in weights:
-		roll -= float(entry[1])
-		if roll <= 0.0:
-			return String(entry[0])
-	return "walker"
 
 
 func _on_zombie_died(zombie: Node) -> void:

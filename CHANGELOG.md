@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0] — 2026-12-27
+- Wave director (`src/world/wave_director.gd`): waves of 4, 6, 8 … walkers, at most 8 alive at once,
+  a 6 s breather between waves, a 3 s breather before the first. The archetype mix opens with walkers
+  and runners and unlocks crawlers, screamers, spitters, soldiers, brutes and bloaters wave by wave.
+  The HUD shows the wave number.
+- Archetype silhouettes pushed further apart and the palette cut to two skin and two cloth tones, so the
+  types are told apart by SHAPE and not by colour: the brute is nearly twice a walker's width, the
+  runner and screamer are clearly taller, the bloater is wider than tall.
+- The crawler was rebuilt: it now reads as a man on his belly — flat torso, chest propped up on both
+  arms, head raised and forward, legs dragging — instead of a small brown box.
+- Tests: 29/29 headless (archetype silhouettes + wave curve), 14/14 gameplay.
+- Still open in Phase 4: the nine weapons, four equipment items, elite traits, damage types and
+  resistances, hit markers and damage numbers.
+
 ## [0.5.0] — 2026-12-27
 - Phase 4, first slice: the eight enemy archetypes, each with its own silhouette, speed, health and
   damage — زاحف (baseline), عدّاء (tall thin runner, arms trailing), ضخم (wide brute with sunk head),

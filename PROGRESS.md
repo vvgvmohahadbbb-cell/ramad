@@ -88,7 +88,16 @@ None known. The only build in the wild is the boot screen (v0.1.2).
 - Cloudflare free-plan numbers and the quota design: DECISIONS.md D-07. No D1. Hibernation only.
 - Owner's phone: 720×1600, PowerVR Rogue GE8320, 3 GB RAM, no computer.
 
-## Current phase (2026-12-27): Phase 4, slice 1 -> 0.5.0
+## Current phase (2026-12-27): Phase 4, slice 2 -> 0.6.0
+- Done: wave director (counts, concurrency cap, breathers, archetype unlocks per wave, HUD wave label);
+  silhouettes exaggerated and palette unified so shape carries the difference; crawler rebuilt as a
+  prone man propped on his arms.
+- Verified: 29/29 headless, 14/14 gameplay, staged frames of the line-up, the crawler close-up and a
+  wave. Not verified on a real phone.
+- Next concrete step: weapons (the nine of Phase 4) with data-driven stats, then elites and hit markers.
+  Phase 4 is NOT complete.
+
+## Phase 4, slice 1 -> 0.5.0
 - Done: eight archetypes with distinct silhouettes and their own stats (`src/enemies/zombie_types.gd`),
   weighted spawn mix, archetype carried in the host snapshot so guests draw the same body.
 - Verified: 22/22 headless, 14/14 gameplay, 4/4 live relay; staged line-up screenshot of all eight.

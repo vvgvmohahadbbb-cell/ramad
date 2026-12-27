@@ -172,3 +172,11 @@ crawler flat to the ground, brute twice as wide, screamer with a long neck and r
 barrel with stubby legs. The host builds the body for the simulation and the guest builds the same body
 from the snapshot's archetype id, so both devices show the same enemy. Numbers live in the same table as
 the parts, which keeps balance changes to one file.
+
+
+## D-25 — Waves are paced by a director, not a spawn timer (Phase 4)
+`src/world/wave_director.gd` owns the difficulty curve: `count_for(wave)`, `concurrent_for(wave)` capped
+at 8 so a 3 GB phone is never buried, a 6 s breather between waves, and `mix_for(wave)` which unlocks the
+heavier archetypes wave by wave. The director never creates a node; it returns an archetype id and main
+spawns it. That keeps the curve testable headless and keeps the same code in charge of a solo run and a
+host's authoritative match.

@@ -13,6 +13,7 @@ var _health_fill: StyleBoxFlat
 var _health_label: Label
 var _ammo_label: Label
 var _kills_label: Label
+var _wave_label: Label
 var _crosshair: Control
 var _hit_marker: ColorRect
 var _game_over: Control
@@ -75,6 +76,10 @@ func _build() -> void:
 	_kills_label = _make_label("0", 30, Color(0.85, 0.55, 0.30))
 	_kills_label.position = Vector2(110, 104)
 	_hud_root.add_child(_kills_label)
+
+	_wave_label = _make_label("الموجة 1", 26, Color(0.92, 0.90, 0.84))
+	_wave_label.position = Vector2(560, 34)
+	_hud_root.add_child(_wave_label)
 
 	_crosshair = Control.new()
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -195,6 +200,11 @@ func set_health(current: float, maximum: float) -> void:
 
 func set_ammo(in_mag: int, mag_size: int) -> void:
 	_ammo_label.text = "%d / %d" % [in_mag, mag_size]
+
+
+func set_wave(index: int) -> void:
+	if _wave_label != null:
+		_wave_label.text = "الموجة %d" % index
 
 
 func set_kills(kills: int) -> void:

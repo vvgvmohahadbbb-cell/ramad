@@ -106,6 +106,10 @@ func _apply_scenario() -> void:
 				touch_node.visible = false
 			# Staged frame: cover blocks and walls are hidden so nothing occludes
 			# the line-up. The ground and the lighting stay as they are in game.
+			_main.set("waves", null)   # no stray spawns in a comparison frame
+			for c in _main.get_children():
+				if String(c.name).begins_with("Zombie"):
+					c.queue_free()
 			var map_node = _main.get("map")
 			if map_node != null:
 				for c in map_node.get_children():
@@ -136,6 +140,59 @@ func _apply_scenario() -> void:
 				label.outline_size = 12
 				label.position = Vector3(0, 2.45 if i % 2 == 0 else 3.05, 0)
 				z.add_child(label)
+		"wave":
+			# A staged wave frame: wave 2 on the HUD, five walkers of mixed types
+			# closing in from 12-16 m. Same director numbers, staged positions.
+			_main.set("waves", null)
+			for c in _main.get_children():
+				if String(c.name).begins_with("Zombie"):
+					c.queue_free()
+			var hudw = _main.get("hud")
+			if hudw != null:
+				hudw.set_wave(2)
+			var ts2 := load("res://src/enemies/zombie_types.gd")
+			var fwdw: Vector3 = -player.global_transform.basis.z
+			var rtw: Vector3 = player.global_transform.basis.x
+			var mix_ids := ["walker", "runner", "crawler", "screamer", "soldier"]
+			for i in mix_ids.size():
+				var zw: Node3D = load("res://src/enemies/zombie.gd").new()
+				zw.set("type_id", String(mix_ids[i]))
+				zw.name = "Zombie"
+				var spot: Vector3 = player.global_position + fwdw * (14.0 + float(i % 2) * 2.5) + rtw * (float(i) - 2.0) * 2.1
+				spot.y = 0.05
+				zw.position = spot
+				zw.set("target", player)
+				_main.add_child(zw)
+		"crawler":
+			# Close-up: the crawler next to a walker, to check it reads as a man
+			# on his belly and not as a box.
+			_main.set("waves", null)
+			for c in _main.get_children():
+				if String(c.name).begins_with("Zombie"):
+					c.queue_free()
+			var hud_n = _main.get("hud")
+			if hud_n != null:
+				hud_n.visible = false
+			var touch_n = _main.get("touch")
+			if touch_n != null:
+				touch_n.visible = false
+			var fwd4: Vector3 = -player.global_transform.basis.z
+			var rt4: Vector3 = player.global_transform.basis.x
+			var cbase: Vector3 = player.global_position + fwd4 * 4.2
+			cbase.y = 0.05
+			var walker: Node3D = load("res://src/enemies/zombie.gd").new()
+			walker.set("type_id", "walker")
+			walker.name = "Zombie"
+			walker.position = cbase + rt4 * -3.0
+			walker.set("target", null)
+			_main.add_child(walker)
+			var crawler: Node3D = load("res://src/enemies/zombie.gd").new()
+			crawler.set("type_id", "crawler")
+			crawler.name = "Zombie"
+			crawler.position = cbase + rt4 * -0.9
+			crawler.set("target", null)
+			_main.add_child(crawler)
+			crawler.rotation_degrees = Vector3(0, 34, 0)
 		"crowd":
 			# A mixed crowd walking in, to check the eight silhouettes read as
 			# different enemies in a real frame (not a line-up).

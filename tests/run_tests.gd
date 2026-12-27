@@ -16,6 +16,7 @@ func _init() -> void:
 	_test_export_preset()
 	_test_text_shaping()
 	_test_zombie_types()
+	_test_wave_director()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -113,16 +114,22 @@ func _test_zombie_types() -> void:
 		var box := _bounds(host)
 		shapes[String(id)] = box
 		host.free()
-		var key := "%.2f x %.2f" % [box.size.y, box.size.x]
+		# How tall the body stands above the feet, and how wide it is: the two
+		# numbers the eye uses at 10 m.
+		var key := "%.2f x %.2f" % [box.position.y + box.size.y, box.size.x]
 		unique[key] = true
 	_ok(unique.size() == ids.size(), "every archetype has a distinct height x width (%d of %d)" % [unique.size(), ids.size()])
 	var walker: AABB = shapes["walker"]
 	var crawler: AABB = shapes["crawler"]
-	_ok(crawler.size.y < walker.size.y * 0.75, "the crawler is visibly lower than a walker")
+	var walker_top: float = walker.position.y + walker.size.y
+	var crawler_top: float = crawler.position.y + crawler.size.y
+	_ok(crawler_top < walker_top * 0.75, "the crawler stands visibly lower than a walker")
 	var brute: AABB = shapes["brute"]
-	_ok(brute.size.x > walker.size.x * 1.4, "the brute is visibly wider than a walker")
+	_ok(brute.size.x > walker.size.x * 1.6, "the brute is visibly wider than a walker")
 	var screamer: AABB = shapes["screamer"]
-	_ok(screamer.size.y > walker.size.y, "the screamer is taller than a walker")
+	_ok(screamer.position.y + screamer.size.y > walker_top, "the screamer is taller than a walker")
+	var bloater: AABB = shapes["bloater"]
+	_ok(bloater.size.x > walker.size.x * 1.8, "the bloater is much wider than a walker")
 
 
 func _bounds(node: Node3D) -> AABB:
@@ -138,3 +145,28 @@ func _bounds(node: Node3D) -> AABB:
 			result = nested if first else result.merge(nested)
 			first = false
 	return result
+
+
+## Phase 4 wave director: the shape of the difficulty curve, checked without a scene.
+func _test_wave_director() -> void:
+	var waves = load("res://src/world/wave_director.gd")
+	_ok(waves.count_for(1) == 4 and waves.count_for(3) == 8, "wave size grows with the wave number")
+	_ok(waves.concurrent_for(1) <= 5, "an early wave never puts the whole wave on screen at once")
+	_ok(waves.concurrent_for(20) == 8, "concurrent walkers are capped at 8 (weak-phone target)")
+	var first: Dictionary = waves.mix_for(1)
+	_ok(not first.has("brute") and not first.has("bloater") and not first.has("crawler"),
+		"wave 1 sends only the simple archetypes")
+	var late: Dictionary = waves.mix_for(6)
+	var all_eight := true
+	for id in load("res://src/enemies/zombie_types.gd").TYPES.keys():
+		if not late.has(String(id)):
+			all_eight = false
+	_ok(all_eight, "by wave 6 every archetype is in the mix")
+	var d = waves.new()
+	d.begin()
+	var spawned := 0
+	for i in 400:
+		if String(d.tick(0.5, spawned)) != "":
+			spawned += 1
+	_ok(spawned == waves.count_for(1), "the director hands out exactly one wave's worth of walkers")
+	d.free()
